@@ -78,7 +78,10 @@ def main(argv: list[str] | None = None) -> int:
         scored = evaluate(case, turn)
         for run_number in range(2, options.repeat + 1):
             repeated = run_turn(provider, session, case["message"])
-            if {**repeated, "latency_ms": turn["latency_ms"]} != turn:
+            repeated_for_comparison = {**repeated}
+            # Elapsed time can vary between otherwise identical runs.
+            repeated_for_comparison["latency_ms"] = turn["latency_ms"]
+            if repeated_for_comparison != turn:
                 scored["failures"].append({
                     "rule": "repeatability", "detail": f"Run {run_number} differed from run 1"
                 })

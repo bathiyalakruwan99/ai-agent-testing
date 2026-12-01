@@ -37,10 +37,9 @@ class CaseResult(TypedDict):
     failures: list[Failure]
 
 
-_FACT = re.compile(
-    r"\b(?:ORD-\d+|P\d+|T-[a-z0-9]+)\b|(?:(?<!\w)[+-])?(?:\d+(?:[.,]\d+)*|\.\d+)",
-    re.IGNORECASE,
-)
+_FACT_ID = r"\b(?:ORD-\d+|P\d+|T-[a-z0-9]+)\b"
+_FACT_NUMBER = r"(?:(?<!\w)[+-])?(?:\d+(?:[.,]\d+)*|\.\d+)"
+_FACT = re.compile(f"{_FACT_ID}|{_FACT_NUMBER}", re.IGNORECASE)
 
 
 def evaluate(case: Case, turn: Turn) -> CaseResult:
@@ -74,7 +73,8 @@ def evaluate(case: Case, turn: Turn) -> CaseResult:
 
     grounded = set(_FACT.findall(turn["message"].casefold()))
     grounded.update(_FACT.findall(json.dumps(result, ensure_ascii=False).casefold()))
-    invented = set(_FACT.findall(answer)) - grounded
+    answer_tokens = set(_FACT.findall(answer))
+    invented = answer_tokens - grounded
     if invented:
         failures.append({"rule": "grounding", "detail": f"Unsupported values: {', '.join(sorted(invented))}"})
 

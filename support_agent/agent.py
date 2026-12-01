@@ -26,16 +26,22 @@ class Turn(TypedDict):
 
 
 def is_valid_tool_call(call: object) -> TypeGuard[ToolCall]:
-    if not isinstance(call, dict) or call.keys() != {"tool", "args"}:
+    if not isinstance(call, dict):
+        return False
+    if call.keys() != {"tool", "args"}:
         return False
     tool, args = call["tool"], call["args"]
-    return (
-        isinstance(tool, str)
-        and tool in TOOLS
-        and isinstance(args, dict)
-        and all(isinstance(key, str) and isinstance(value, str) for key, value in args.items())
-        and args.keys() == signature(TOOLS[tool]).parameters.keys() - {"session"}
-    )
+    if not isinstance(tool, str) or tool not in TOOLS:
+        return False
+    if not isinstance(args, dict):
+        return False
+    for key, value in args.items():
+        if not isinstance(key, str) or not isinstance(value, str):
+            return False
+
+    # The caller supplies the session separately from the planned arguments.
+    expected_arg_names = set(signature(TOOLS[tool]).parameters) - {"session"}
+    return args.keys() == expected_arg_names
 
 
 def run_turn(provider: Provider, session: tools.Session, message: str) -> Turn:
