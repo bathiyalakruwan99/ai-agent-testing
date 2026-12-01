@@ -1,0 +1,19 @@
+{
+  "name": "ai-agent-testing",
+  "version": "1.0.0",
+  "description": "A small, complete QA workflow for Claude Code: Markdown agents, SKILL.md files, hooks, Playwright MCP, a human approval gate and deterministic evidence checks.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "new-run": "node scripts/new-run.mjs",
+    "new-probe": "node scripts/new-probe.mjs",
+    "approve": "node scripts/approve.mjs",
+    "validate": "node scripts/validate-run.mjs",
+    "evaluate": "node scripts/evaluate-agents.mjs",
+    "check-plan": "node scripts/check-plan.mjs",
+    "check": "node scripts/check-repo.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
