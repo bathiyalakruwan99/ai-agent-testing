@@ -1,32 +1,24 @@
-name: Tests
+name: tests
 
 on:
   push:
-    branches: [main]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  test:
+  offline-checks:
+    # Offline only: hooks, validator and evaluator tests on synthetic fixtures, plus the repo structure check.
+    # Live agent runs need Claude Code and a browser; they are run locally and recorded in examples/.
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.14"]
+        node: [22, 24]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: pytest -q
-      - name: Evaluation with the mock provider (must pass)
-        run: python run_eval.py --provider mock
-      - name: Fault run (must be caught, exit 1)
-        run: |
-          set +e
-          python run_eval.py --provider mock --fault hallucinated_fact
-          test $? -eq 1
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm run check

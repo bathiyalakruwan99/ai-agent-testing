@@ -1,0 +1,80 @@
+{
+  "$comment": "Single source of truth for the workflow. Read by .claude/hooks/guard.mjs, scripts/validate-run.mjs and scripts/evaluate-agents.mjs.",
+  "runsDir": "qa-output/runs",
+  "activeRunFile": "qa-output/.active-run",
+  "approvalFile": "APPROVAL.json",
+  "protectedFiles": ["APPROVAL.json", "tool-log.jsonl"],
+  "protectedDirs": ["transcripts"],
+  "allowedHosts": ["practicesoftwaretesting.com"],
+  "stages": [
+    {
+      "id": "1-requirement-analysis",
+      "agent": "requirement-analyst",
+      "skills": ["requirement-analysis"],
+      "reads": ["prd/", "run.json"],
+      "writes": ["01-requirements.json", "01-requirement-analysis.md"],
+      "requiredSections": ["Summary", "Requirements and acceptance criteria", "Clarification questions", "Test areas", "Risks"]
+    },
+    {
+      "id": "2-test-design",
+      "agent": "test-designer",
+      "skills": ["test-case-generation"],
+      "reads": ["prd/", "01-requirements.json", "01-requirement-analysis.md"],
+      "writes": ["test-cases.json", "02-test-cases.md"],
+      "requiredSections": ["Test cases", "Coverage"]
+    },
+    {
+      "id": "3-coverage-review",
+      "agent": "test-reviewer",
+      "skills": ["test-coverage-review"],
+      "reads": ["prd/", "01-requirements.json", "test-cases.json"],
+      "writes": ["03-coverage-review.json", "03-coverage-review.md"],
+      "requiredSections": ["Verdict", "Findings", "Coverage matrix"]
+    },
+    {
+      "id": "4-human-approval",
+      "agent": null,
+      "writes": ["APPROVAL.json"],
+      "note": "A person runs npm run approve after reading 02-test-cases.md and 03-coverage-review.md. Agents are blocked from writing it."
+    },
+    {
+      "id": "5-smoke-testing",
+      "agent": "smoke-tester",
+      "skills": ["smoke-testing", "evidence-collection"],
+      "reads": ["APPROVAL.json", "test-cases.json"],
+      "writes": ["results.json", "evidence/"],
+      "gate": "Playwright MCP tools are blocked until APPROVAL.json has decision \"approved\"."
+    },
+    {
+      "id": "6-defect-analysis",
+      "agent": "defect-analyst",
+      "skills": ["defect-reporting"],
+      "reads": ["prd/", "01-requirements.json", "test-cases.json", "results.json", "tool-log.jsonl", "evidence/"],
+      "writes": ["defects.json", "06-defects.md"],
+      "requiredSections": ["Defects", "Blocked cases"]
+    },
+    {
+      "id": "7-report",
+      "agent": "qa-reporter",
+      "skills": [],
+      "reads": ["run.json", "01-requirements.json", "test-cases.json", "03-coverage-review.json", "APPROVAL.json", "results.json", "defects.json"],
+      "writes": ["07-report.md"],
+      "requiredSections": ["Run", "Result summary", "Coverage", "Test results", "Defects", "Not approved or not run", "Limits of this run"]
+    },
+    {
+      "id": "8-validation",
+      "agent": null,
+      "writes": ["validation.json"],
+      "note": "Deterministic: npm run validate. No model."
+    },
+    {
+      "id": "9-agent-evaluation",
+      "agent": "agent-evaluator",
+      "skills": ["agent-evaluation"],
+      "reads": ["evaluation.json", "01-requirements.json", "test-cases.json", "03-coverage-review.json", "results.json", "defects.json", "07-report.md", "prd/"],
+      "writes": ["09-agent-evaluation.md"],
+      "requiredSections": ["Scripted results", "Reviewer notes", "Not measured", "Verdict"],
+      "note": "npm run evaluate writes evaluation.json first (deterministic). The agent adds labelled judgement and may not change scripted results."
+    }
+  ]
+}
