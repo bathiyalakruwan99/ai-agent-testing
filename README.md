@@ -85,6 +85,8 @@ Grounding checks numbers and ids, not wording — a limitation, not a semantic c
 
 70 tests (last run 2026-12-01: 70 passed) cover the tools, the session boundary, the agent's call validation, the evaluator rules, the fault modes and the CLI's report writing and exit codes.
 
+CI: `.github/workflows/tests.yml` runs the tests, the mock evaluation and one fault run on Python 3.11 and 3.14 (not run yet — no remote).
+
 ## Limitations
 
 - Mock provider only; there is no live model adapter yet.
