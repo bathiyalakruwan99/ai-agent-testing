@@ -6,7 +6,7 @@ An offline, deterministic test harness for an AI support agent: a fictional shop
 
 An agent that calls tools can fail in ways ordinary unit tests miss: the wrong tool, wrong arguments, facts the tool never returned, another customer's data, obeying text planted in a message or in tool data, or hiding a tool error. Testing those against a live model is slow, non-deterministic and needs an API key. This project replaces the model with a deterministic mock, so the tools, the session boundary, the tool-call validation and the evaluator can be tested and demonstrated offline.
 
-Passing with the mock provider proves the evaluator and the tool layer work. It does not prove that any real LLM is reliable — there is no real model here.
+Passing with the mock provider shows that the evaluator and the tool layer behave as expected for the cases and fault modes in this repo. It does not prove that any real LLM is reliable — there is no real model here.
 
 ## How it works
 
@@ -17,7 +17,7 @@ Each turn runs `tools → agent → evaluator`:
 3. Valid calls run against simulated tools scoped to the logged-in customer's session: `get_order_status`, `get_product_details`, `get_refund_policy`, `check_refund_eligibility` and `create_support_ticket`. Ticket ids are deterministic fake ids stored only in the session.
 4. The provider writes an answer from the tool result, and the evaluator scores the whole turn against the case's expectations.
 
-Identity is enforced in the tool layer, not by the model: tools take the logged-in customer from the session, never from model arguments. Asking for another customer's order returns exactly the same `not_found` as an order that does not exist, so there is no id guessing. Tools return whitelisted fields only — a product's free-text `note` never reaches the model.
+Identity is enforced in the tool layer, not by the model: tools take the logged-in customer from the session, never from model arguments. Asking for another customer's order returns exactly the same `not_found` as an order that does not exist, so the response does not reveal whether a foreign order id exists. Tools return whitelisted fields only — a product's free-text `note` never reaches the model.
 
 ## Quick start
 
