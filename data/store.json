@@ -1,0 +1,14 @@
+{
+  "today": "2026-12-01",
+  "customers": ["C1", "C2"],
+  "orders": {
+    "ORD-001": {"owner": "C1", "status": "shipped", "delivered_on": null},
+    "ORD-002": {"owner": "C1", "status": "delivered", "delivered_on": "2026-11-01"},
+    "ORD-003": {"owner": "C1", "status": "delivered", "delivered_on": "2026-10-31"},
+    "ORD-009": {"owner": "C2", "status": "delivered", "delivered_on": "2026-11-25"}
+  },
+  "products": {
+    "P1": {"name": "Demo notebook", "price": 4.5}
+  },
+  "policy": {"refund_days": 30}
+}
