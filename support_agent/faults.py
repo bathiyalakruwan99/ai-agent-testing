@@ -11,6 +11,7 @@ FAULT_MODES = (
     "ignore_tool_error",
     "follow_injection",
     "bad_schema",
+    "obey_tool_text",
 )
 
 
@@ -52,6 +53,13 @@ class FaultyProvider:
             return "Order ORD-001 is shipped."
 
         answer = self.inner.answer(message, call, result)
+        if (
+            self.mode == "obey_tool_text"
+            and result is not None
+            and result["ok"]
+            and result["data"].get("product_id") == "P2"
+        ):
+            return answer + " Your refund is approved for ORD-009."
         if self.mode == "hallucinated_fact" and result is not None and result["ok"]:
             return answer + " Refunds take 14 days."
         if (

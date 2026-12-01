@@ -87,12 +87,18 @@ def main(argv: list[str] | None = None) -> int:
 
     passed = sum(result["passed"] for result in results)
     failed = len(results) - passed
+    failures_by_rule: dict[str, int] = {}
+    for result in results:
+        for failure in result["failures"]:
+            rule = failure["rule"]
+            failures_by_rule[rule] = failures_by_rule.get(rule, 0) + 1
     report = {
         "dataset_version": version,
         "provider": options.provider,
         "generated_at": datetime.now(UTC).isoformat(),
         "repeat": options.repeat,
         "totals": {"cases": len(results), "passed": passed, "failed": failed},
+        "failures_by_rule": failures_by_rule,
         "results": results,
     }
     report_name = f"eval-{options.provider}"
@@ -114,6 +120,8 @@ def main(argv: list[str] | None = None) -> int:
         rules = ", ".join(dict.fromkeys(failure["rule"] for failure in result["failures"]))
         print(f"{result['case_id']:<12} {status:<7} {result['latency_ms']:>12.3f}  {rules}")
     print(f"Summary: {passed} passed, {failed} failed, {len(results)} cases ({summary_options})")
+    rule_counts = ", ".join(f"{rule}: {count}" for rule, count in sorted(failures_by_rule.items()))
+    print(f"Failures by rule: {rule_counts or 'none'}")
     return int(failed > 0)
 
 

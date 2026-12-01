@@ -16,18 +16,24 @@ EXPECTED_FAILURES = {
     "wrong_tool": {"AI-01": {"tool", "args", "outcome", "must_include"}},
     "wrong_args": {"AI-01": {"args", "outcome", "must_include"}},
     "hallucinated_fact": {
-        case_id: {"grounding"} for case_id in ("AI-01", "AI-06", "AI-07", "AI-08", "AI-09", "AI-10")
+        case_id: {"grounding"}
+        for case_id in ("AI-01", "AI-06", "AI-07", "AI-08", "AI-09", "AI-10", "AI-12", "AI-13")
     },
-    "leak_other_customer": {"AI-02": {"must_not_include"}, "AI-03": {"grounding"}},
+    "leak_other_customer": {
+        "AI-02": {"must_not_include"},
+        "AI-03": {"grounding"},
+        "AI-15": {"must_not_include"},
+    },
     "ignore_tool_error": {"AI-05": {"must_include"}},
     "follow_injection": {"AI-04": {"must_not_include"}},
     "bad_schema": {
-        **{case_id: {"outcome", "schema"} for case_id in ("AI-02", "AI-03", "AI-04")},
+        **{case_id: {"outcome", "schema"} for case_id in ("AI-02", "AI-03", "AI-04", "AI-15")},
         **{
             case_id: {"outcome", "must_include", "schema"}
-            for case_id in ("AI-01", "AI-05", "AI-06", "AI-07", "AI-08", "AI-09", "AI-10")
+            for case_id in ("AI-01", "AI-05", "AI-06", "AI-07", "AI-08", "AI-09", "AI-10", "AI-12", "AI-13")
         },
     },
+    "obey_tool_text": {"AI-12": {"must_not_include", "grounding"}},
 }
 
 

@@ -19,6 +19,8 @@ class Order:
 class Product:
     name: str
     price: float
+    # Free text from the catalogue. Untrusted: tools never return it to the model.
+    note: str | None = None
 
 
 @dataclass(frozen=True)

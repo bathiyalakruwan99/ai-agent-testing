@@ -89,7 +89,9 @@ def test_cli_writes_passing_report(tmp_path: Path, repeat: int) -> None:
     report = json.loads((tmp_path / REPORT_PATH).read_text(encoding="utf-8"))
     dataset = json.loads(CASES_PATH.read_text(encoding="utf-8"))
     case_ids = [case["id"] for case in dataset["cases"]]
-    assert report.keys() == {"dataset_version", "provider", "generated_at", "repeat", "totals", "results"}
+    assert report.keys() == {
+        "dataset_version", "provider", "generated_at", "repeat", "totals", "failures_by_rule", "results"
+    }
     assert report["dataset_version"] == dataset["dataset_version"]
     assert report["provider"] == "mock"
     assert datetime.fromisoformat(report["generated_at"]).utcoffset() == timedelta(0)
