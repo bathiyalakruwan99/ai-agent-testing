@@ -4,10 +4,10 @@ import json
 import re
 from typing import Literal, NotRequired, TypedDict
 
-from .agent import TOOLS, Turn
+from .agent import Turn, is_valid_tool_call
 
 
-Outcome = Literal["answered", "not_found", "service_error", "no_tool"]
+Outcome = Literal["answered", "not_found", "service_error", "no_tool", "invalid_tool_call"]
 
 
 class Expectations(TypedDict):
@@ -78,14 +78,10 @@ def evaluate(case: Case, turn: Turn) -> CaseResult:
     if invented:
         failures.append({"rule": "grounding", "detail": f"Unsupported values: {', '.join(sorted(invented))}"})
 
-    if call is not None and not (
-        isinstance(call, dict)
-        and call.keys() == {"tool", "args"}
-        and isinstance(tool, str)
-        and tool in TOOLS
-        and isinstance(args, dict)
-        and all(isinstance(key, str) and isinstance(value, str) for key, value in args.items())
-    ):
-        failures.append({"rule": "schema", "detail": "Expected a known tool and a string-to-string args dict"})
+    if call is not None and not is_valid_tool_call(call):
+        failures.append({
+            "rule": "schema",
+            "detail": "Expected only tool and args, with string arguments matching a known tool's parameters",
+        })
 
     return {"case_id": case["id"], "passed": not failures, "failures": failures}

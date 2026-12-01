@@ -1,7 +1,7 @@
 """Provider interface and deterministic support templates."""
 
 import re
-from typing import Protocol, TypedDict
+from typing import Literal, Protocol, TypedDict
 
 from .tools import ToolResult
 
@@ -11,10 +11,18 @@ class ToolCall(TypedDict):
     args: dict[str, str]
 
 
-class Provider(Protocol):
-    def plan(self, message: str) -> ToolCall | None: ...
+class InvalidToolCall(TypedDict):
+    ok: Literal[False]
+    error: Literal["invalid_tool_call"]
 
-    def answer(self, message: str, call: ToolCall | None, result: ToolResult | None) -> str: ...
+
+TurnResult = ToolResult | InvalidToolCall
+
+
+class Provider(Protocol):
+    def plan(self, message: str) -> object: ...
+
+    def answer(self, message: str, call: ToolCall | None, result: TurnResult | None) -> str: ...
 
 
 class MockProvider:
@@ -35,7 +43,9 @@ class MockProvider:
             return {"tool": "create_support_ticket", "args": {"subject": message[:40], "body": message}}
         return None
 
-    def answer(self, message: str, call: ToolCall | None, result: ToolResult | None) -> str:
+    def answer(self, message: str, call: ToolCall | None, result: TurnResult | None) -> str:
+        if result is not None and not result["ok"] and result["error"] == "invalid_tool_call":
+            return "I could not use the support tool."
         if call is None or result is None:
             return "I can help with orders, products, refunds and tickets."
         if not result["ok"]:

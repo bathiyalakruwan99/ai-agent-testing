@@ -4,11 +4,12 @@ import argparse
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import TypedDict, get_args
 
 from support_agent.agent import run_turn
-from support_agent.evaluator import Case, CaseResult, evaluate
-from support_agent.providers import MockProvider
+from support_agent.evaluator import Case, CaseResult, Outcome, evaluate
+from support_agent.faults import FAULT_MODES, FaultyProvider
+from support_agent.providers import MockProvider, Provider
 from support_agent.tools import Session
 
 
@@ -38,9 +39,7 @@ def _load_cases(path: Path) -> tuple[str, list[Case]]:
             raise ValueError(f"{case_id} faults must be a list of strings")
 
         expected = case.get("expect")
-        if not isinstance(expected, dict) or expected.get("outcome") not in (
-            "answered", "not_found", "service_error", "no_tool"
-        ):
+        if not isinstance(expected, dict) or expected.get("outcome") not in get_args(Outcome):
             raise ValueError(f"{case_id} must specify a valid expected outcome")
         if "tool" in expected and not isinstance(expected["tool"], str):
             raise ValueError(f"{case_id} expected tool must be a string")
@@ -58,6 +57,7 @@ def _load_cases(path: Path) -> tuple[str, list[Case]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", choices=("mock",), default="mock")
+    parser.add_argument("--fault", choices=FAULT_MODES)
     parser.add_argument("--cases", type=Path, default=Path("data/cases.json"))
     parser.add_argument("--repeat", type=int, default=1)
     options = parser.parse_args(argv)
@@ -69,7 +69,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as error:
         parser.error(f"{options.cases}: {error}")
 
-    provider = MockProvider()
+    mock = MockProvider()
+    provider: Provider = mock if options.fault is None else FaultyProvider(mock, options.fault)
     results: list[ReportResult] = []
     for case in cases:
         session = Session(case["customer"], faults=set(case.get("faults", [])))
@@ -94,7 +95,13 @@ def main(argv: list[str] | None = None) -> int:
         "totals": {"cases": len(results), "passed": passed, "failed": failed},
         "results": results,
     }
-    report_path = Path("reports") / f"eval-{options.provider}.json"
+    report_name = f"eval-{options.provider}"
+    summary_options = f"repeat={options.repeat}"
+    if options.fault is not None:
+        report["fault"] = options.fault
+        report_name += f"-{options.fault}"
+        summary_options += f", fault={options.fault}"
+    report_path = Path("reports") / f"{report_name}.json"
     try:
         report_path.parent.mkdir(exist_ok=True)
         report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -106,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         status = "PASS" if result["passed"] else "FAIL"
         rules = ", ".join(dict.fromkeys(failure["rule"] for failure in result["failures"]))
         print(f"{result['case_id']:<12} {status:<7} {result['latency_ms']:>12.3f}  {rules}")
-    print(f"Summary: {passed} passed, {failed} failed, {len(results)} cases (repeat={options.repeat})")
+    print(f"Summary: {passed} passed, {failed} failed, {len(results)} cases ({summary_options})")
     return int(failed > 0)
 
 
