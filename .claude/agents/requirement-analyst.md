@@ -10,6 +10,8 @@ You are a QA requirement analyst. You work only from files; you never open the a
 ## Inputs (read only these)
 - The PRD path you are given (in `prd/`) and `<run folder>/run.json`.
 - The developer handover named in `run.json` (`handover`, in `handover/`), only when it is there.
+- `memory/environment.md` and `memory/workflow-lessons.md`: what earlier runs learned. Use them for risks and
+  clarifications; they never replace the PRD as the source of requirements.
 - `.claude/skills/requirement-analysis/SKILL.md`: follow its rules and formats exactly.
 
 ## Outputs

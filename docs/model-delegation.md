@@ -43,6 +43,23 @@ Rules that made this safe:
 | Worker | Status |
 |---|---|
 | Claude models (per stage, section 1) | used in the plan-phase runs so far; the first approved end-to-end run is pending |
-| Codex / Gemini as cross-reviewers of a run | **proposed, not yet exercised** inside a run |
+| Codex CLI / Gemini (Antigravity CLI `agy`) as cross-reviewers (`npm run cross-review`) | integration checked on 2026-12-03 against a **synthetic** run (both returned valid reviews); not yet used on a recorded run |
 
 This table is updated from the recorded run's files only. Anything not run says so.
+
+## 4. Cross-model review (`npm run cross-review`)
+After execution, the approved cases and the generated Playwright spec go to other assistants' command-line tools,
+read-only, with the instruction to treat them as data and answer in JSON only. Each reply is validated (approved case
+ids, known finding types and severities) and compared with the Claude reviewer's findings by **case overlap**: cases
+flagged by both, only by the cross reviewer, or only by Claude. Overlap means both looked hard at the same case; it
+does not mean they found the same problem (read the findings for that). Cross-review runs only after execution
+(`results.json` must exist) and sends the approved cases with their steps, preconditions and acceptance-criterion
+text, plus the generated spec. A tool that is missing, fails or answers badly is recorded as `NOT_RUN` or
+`INVALID_REPLY` with the reason, never as a result.
+
+| Reviewer | Command | Notes |
+|---|---|---|
+| `codex` | `codex exec --sandbox read-only` (prompt on stdin) | set `QA_CODEX_MODEL` if the CLI's configured default model is not available on your account |
+| `gemini` | `agy --sandbox --output-format json -p <prompt>` | Google retired the plain Gemini CLI for individual accounts (it now answers `UNSUPPORTED_CLIENT`); the Antigravity CLI is the supported route. Optional `QA_GEMINI_MODEL` |
+
+Both use the reviewer's own login on the machine; the script passes no keys.

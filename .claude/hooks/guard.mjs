@@ -7,6 +7,7 @@
 //   2. Nobody but a person writes APPROVAL.json: agents can't write it or run the approve script.
 //   3. Playwright MCP tools are blocked until the active run has an approved APPROVAL.json.
 //   4. browser_navigate only to hosts in allowedHosts.
+//   5. Only a person runs the memory script to accept or reject proposals.
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, relative, sep, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -40,6 +41,9 @@ export function decide(call, projectDir) {
     const command = String(input.command ?? '');
     if (/approve(\.mjs)?\b/.test(command) || command.includes(config.approvalFile)) {
       return block('Approval is a human step. Do not run the approve script or touch APPROVAL.json.');
+    }
+    if (/(?:\bnpm(?:\.cmd|\.ps1)?\s+run(?:-script)?\s+["']?memory["']?(?:\s+--)?|[\s/\\"']memory\.mjs["']?|^memory\.mjs)\s+["']?(?:accept|reject)(?=$|[\s"';&|])/i.test(command)) {
+      return block('Accepting memory is a human step. Propose entries in 10-memory-proposals.json and ask the user to review.');
     }
     if (config.protectedFiles.some((name) => command.includes(name)) || config.protectedDirs.some((dir) => command.includes(`${dir}/`) || command.includes(`${dir}\\`))) {
       return block('Protected evidence (tool log, transcripts, approval) is not touched from the shell.');

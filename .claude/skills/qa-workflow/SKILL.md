@@ -34,7 +34,10 @@ the user `npm run new-run`). Use only the commands listed in this skill; other s
 5. Run `npm run validate` and quote its PASS/FAIL lines exactly.
 6. Run `npm run evaluate` and quote its table exactly.
 7. **agent-evaluator**: run folder + PRD path.
-8. Final message: result counts, defect ids and titles, validator result, evaluation table, and where the files are.
+8. **memory-curator**: run folder path. Never accept its proposals yourself.
+9. Final message: result counts, defect ids and titles, validator result, evaluation table, the number of memory
+   proposals with the command `npm run memory` (review) and `npm run memory -- accept <ids> --by "<name>"`, and
+   where the files are.
 
 ## Rules
 - Evidence first. A blocked tool call is reported, never worked around.

@@ -4,8 +4,10 @@ A QA workflow run by Claude Code agents, with the controls that make an agent's 
 approval gate, hook-enforced permissions, evidence recorded independently of the agents, and deterministic scripts
 that check and evaluate everything the agents claim.
 
-The system under test is the public [Toolshop](https://practicesoftwaretesting.com) practice shop. The input is a
-fictional PRD for its shopping cart ([prd/toolshop-cart-prd.md](prd/toolshop-cart-prd.md)).
+The system under test is the public [Toolshop](https://practicesoftwaretesting.com) practice shop. The inputs are a
+fictional PRD for its shopping cart ([prd/toolshop-cart-prd.md](prd/toolshop-cart-prd.md)) and a fictional developer
+handover for the same feature ([handover/toolshop-cart-prd.md](handover/toolshop-cart-prd.md)), which deliberately
+disagrees with the PRD in a few places, as real handovers do.
 
 ## Why
 
@@ -19,36 +21,81 @@ did. This repository shows one way to get there:
 
 ## How it works
 
-```text
-PRD ─► requirement-analyst ─► test-designer ─► test-reviewer ─► [ HUMAN APPROVAL ] ─► smoke-tester ─► defect-analyst ─► qa-reporter
-        requirements, ACs,      detailed          independent        npm run approve       Playwright MCP    product / test /     execution
-        questions, test areas   scenarios         coverage review    (agents blocked)      + screenshots     environment triage   report
-                                                                                                   │
-                                     hook: tool-log.jsonl (raw browser replies, agents can't write it)
-                                                                                                   ▼
-                                        npm run validate (8 run checks) ─► npm run evaluate (13 agent dimensions) ─► agent-evaluator
+```mermaid
+flowchart TD
+    A[PRD + developer handover] --> B[requirement-analyst<br/>requirements, ACs, questions,<br/>handover gaps]
+    B --> C[test-designer<br/>test cases, each gap targeted]
+    C --> D[test-reviewer on a different model<br/>independent coverage review]
+    D --> E{Human approval<br/>npm run approve}
+    E -->|rejected| C
+    E -->|approved| F[smoke-tester<br/>Playwright MCP, real browser]
+    F --> G[automation-engineer<br/>one Playwright spec]
+    G --> H[npm run automation<br/>no model]
+    F --> I[defect-analyst<br/>product / test / environment / data]
+    H --> I
+    I --> J[qa-reporter]
+    J --> K[npm run validate<br/>11 run checks, no model]
+    K --> L[npm run evaluate<br/>13 agent dimensions + agent-evaluator]
+    L --> M[memory-curator<br/>proposes lessons with evidence]
+    M --> N{Human review<br/>npm run memory -- accept}
+    N --> O[(memory/<br/>read by the next run)]
+    O -.-> B
+    T[(tool-log.jsonl<br/>raw browser replies,<br/>written by a hook)] -.-> K
 ```
+
+Hooks enforce what instructions alone cannot: agents write only inside the active run folder, cannot approve, cannot
+use the browser before approval, and cannot leave the allowed host. A second hook records every raw browser reply, so
+the validator compares the agents' claims with what the browser actually returned.
 
 | Part | Where | What it does |
 |---|---|---|
-| Agents | `.claude/agents/*.md` | seven roles; each has its own model, tool list and inputs |
-| Skills | `.claude/skills/*/SKILL.md` | reusable procedures and output formats (requirement analysis, test-case generation, coverage review, smoke testing, evidence collection, defect reporting, agent evaluation) and the `qa-workflow` orchestrator |
+| Agents | `.claude/agents/*.md` | nine roles; each has its own model, tool list and inputs |
+| Skills | `.claude/skills/*/SKILL.md` | reusable procedures and output formats (requirement analysis, test-case generation, coverage review, smoke testing, evidence collection, test automation, defect reporting, agent evaluation, memory curation) and the `qa-workflow` orchestrator |
 | Hooks | `.claude/hooks/guard.mjs`, `tool-log.mjs` | block writes outside the run folder, any agent attempt at approval, browser use before approval, other hosts; record every raw browser reply |
 | Workflow | `config/workflow.json` | stages, what each reads and writes, required sections |
-| Scripts | `scripts/*.mjs` | start a run, approve, check, validate, evaluate, summarise transcripts (Node, no dependencies) |
+| Scripts | `scripts/*.mjs` | start a run, approve, check, run the automated spec, validate, evaluate, optional cross-model review, summarise transcripts (Node; Playwright is the only dependency) |
 
 Models: analysis, design and execution on Sonnet; the independent reviewer and the evaluator on Opus (a different
 model from the authors); report formatting on Haiku; validation and scoring are scripts. See
 [docs/model-delegation.md](docs/model-delegation.md) and [docs/context-engineering.md](docs/context-engineering.md).
 
+## Run checks (`npm run validate`)
+| Check | Catches |
+|---|---|
+| C1 | a stage that left no output |
+| C2 | an acceptance criterion with no test case, or a case citing one that does not exist |
+| C3 | browser activity before the human approval |
+| C4 | a result for a case nobody approved, or an approved case with no result |
+| C5 | evidence that is missing, or quoted text that is not in the raw browser log |
+| C6 | a failed case with no defect, or a defect on a case that did not fail |
+| C7 | a report that skips or invents case or defect ids |
+| C8 | navigation to a host outside the allow-list |
+| C9 | developer handover gaps that are misquoted, point at unknown PRD/handover items, or have no test case |
+| C10 | automated tests that do not trace to approved cases, leave the allowed host, or use `only` / `skip` / fixed waits |
+| C11 | manual and automated results that disagree without the defect analyst's explanation |
+
+Each check is proven by an offline test on a synthetic good run and a synthetic bad run.
+
+## Project memory (governed)
+
+[memory/](memory/) holds what earlier runs taught: how the demo site behaves, what went wrong in the workflow and
+what was changed, and (once a run is approved and validated) confirmed product behaviour. The requirement analyst and
+the smoke tester read it at the start of a run.
+
+Agents never write it. After a run the `memory-curator` proposes at most five lessons, each with evidence files from
+the run; a person reviews them with `npm run memory` and accepts with `npm run memory -- accept MP-01,MP-02 --by
+"<name>"`. The script refuses a proposal whose evidence file or quote is not in the run folder, and the guard hook
+blocks agents from accepting, the same way it blocks approval. Every entry records its run, evidence, reviewer and
+whether it was seen once or repeatedly.
+
 ## What works without Claude Code
 
 ```powershell
-npm test          # 34 offline tests: hooks, run validator, 13-dimension evaluator (synthetic fixtures)
+npm ci            # installs @playwright/test (no browser needed for the tests)
+npm test          # 86 offline tests: hooks, run validator, automation runner, 13-dimension evaluator (synthetic fixtures)
 npm run check     # structure check: agent/skill front matter, JSON, links
 ```
-Node 22 or newer. No dependencies to install. The synthetic fixtures prove the checks work; they are not
-measurements of any model.
+Node 22 or newer. The synthetic fixtures prove the checks work; they are not measurements of any model.
 
 ## Running the live workflow (needs Claude Code)
 
@@ -59,14 +106,16 @@ npm run new-run                                     # 1. start a run
 # 2. in Claude Code: "Run the qa-workflow skill, phase plan."
 npm run approve                                     # 3. read the summary and the reviewer's findings
 npm run approve -- --by "Your Name" --cases all     #    then decide (or a list of ids, or --reject)
-# 4. in Claude Code: "Run the qa-workflow skill, phase execute."
+# 4. in Claude Code: "Run the qa-workflow skill, phase execute."   (includes npm run automation)
 npm run validate; npm run evaluate                  # 5. scripted checks (the execute phase runs them too)
+npm run cross-review                                # 6. optional: Codex CLI and Gemini (agy) review the cases and spec
 ```
 
 ## Recorded results
 
-Live runs are recorded in `examples/` with their date, models and transcripts. Not yet added: the first approved
-execution run is pending.
+Live runs will be exported to `examples/` with their date, models and transcripts. Not yet added: the first approved
+execution run is pending. The earlier plan-only runs (2026-12-01) were kept locally; what they taught is in
+[memory/workflow-lessons.md](memory/workflow-lessons.md).
 
 ## Limits
 
@@ -74,7 +123,23 @@ execution run is pending.
   spread instead of hiding it.
 - The demo site resets its data hourly and is not under our control; results describe the run they came from.
 - Browser runs happen locally. CI runs only the offline checks.
-- The PRD is a practice document, not Toolshop's specification. Deviations are against the practice PRD.
+- The guard hook reads the text of each shell command; it is a second line of defence, not a sandbox. The real
+  boundary in a headless run is the `--allowedTools` list, which permits only the named npm scripts (see
+  [docs/walkthrough.md](docs/walkthrough.md)). In an interactive session the person at the keyboard approves every
+  other command.
+- The PRD and the developer handover are practice documents, not Toolshop's specification or code. Deviations are
+  against the practice PRD.
+- The automated spec is written by an agent from one run's observations; it is evidence for that run, not a
+  maintained regression suite (see the sibling playwright-test-framework repository for that).
+
+## My role, and where AI helped
+
+I designed the workflow from my day-to-day QA work: the stages, what each agent may read and write, the approval
+gate, the hooks, the evidence rules, the 11 run checks and the 13 evaluation dimensions, and the failure triage
+(product / test / environment / data). Claude Code wrote much of the Markdown and scripts with me; Codex CLI wrote
+parts of the scripts and tests in isolated worktrees, and Gemini drafted the fictional developer handover. Every
+worker's output was reviewed and its tests re-run before it was accepted. Details and the line between "used to
+build" and "used in a recorded run": [docs/model-delegation.md](docs/model-delegation.md).
 
 ## History
 

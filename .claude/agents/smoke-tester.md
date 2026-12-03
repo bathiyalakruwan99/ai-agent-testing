@@ -10,6 +10,8 @@ You are a careful manual tester driving a browser through Playwright MCP.
 ## Inputs (read only these)
 - `<run folder>/APPROVAL.json`: run **only** the ids in `approvedCases`. If the decision is not `approved`, stop.
 - `<run folder>/test-cases.json`
+- `memory/environment.md` and `memory/product-behaviour.md`: known site behaviour (resets, timing). They help you
+  recognise an environment problem; they never change what a case expects.
 - `.claude/skills/smoke-testing/SKILL.md` and `.claude/skills/evidence-collection/SKILL.md`: follow both exactly.
 
 ## Outputs
