@@ -35,13 +35,22 @@ Try asking Claude to approve for you and watch the hook refuse.
 
 ## 4. Execute phase (Claude Code)
 ```powershell
-claude -p "Run the qa-workflow skill, phase execute." --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --model sonnet --permission-mode acceptEdits --allowedTools "mcp__playwright" "Bash(npm run validate*)" "Bash(npm run evaluate*)" "Bash(npm run check-plan*)" --output-format stream-json --verbose > "qa-output/runs/$run/transcripts/execute.jsonl"
+claude -p "Run the qa-workflow skill, phase execute." --setting-sources project,local --strict-mcp-config --mcp-config .mcp.json --model sonnet --permission-mode acceptEdits --allowedTools "mcp__playwright" "Bash(npm run automation*)" "Bash(npm run validate*)" "Bash(npm run evaluate*)" "Bash(npm run check-plan*)" --output-format stream-json --verbose > "qa-output/runs/$run/transcripts/execute.jsonl"
 ```
 (`--allowedTools` is needed headless until you have opened the folder once in interactive Claude Code and trusted it.)
 
 The smoke tester drives a headless browser and saves screenshots to `evidence/`; a hook copies every raw browser reply
 into `tool-log.jsonl`. Then: `defects.json` + `06-defects.md`, `07-report.md`, `validation.json`, `evaluation.json`,
-and the evaluator's `09-agent-evaluation.md`.
+and the evaluator's `09-agent-evaluation.md`. After the smoke tester, the automation engineer writes
+`automation/cart.spec.ts` and the orchestrator runs `npm run automation` (`automation-results.json`); at the end the
+memory curator writes `10-memory-proposals.json`.
+
+Then, as a person:
+```powershell
+npm run cross-review                               # optional: Codex CLI + Gemini (agy) review cases and spec
+npm run memory                                     # read the memory proposals and their evidence
+npm run memory -- accept MP-01,MP-02 --by "Your Name"   # or: reject MP-03 --by "Your Name" --note "why"
+```
 
 ## 5. Optional measurements
 ```powershell

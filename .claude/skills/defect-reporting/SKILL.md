@@ -1,6 +1,6 @@
 ---
 name: defect-reporting
-description: Triage rules (product / test / environment), severity scale, and the defects.json and readable defect-report formats. Use when analysing failed or blocked test cases.
+description: Triage rules (product / test / environment / data), severity scale, and the defects.json and readable defect-report formats. Use when analysing failed or blocked test cases.
 ---
 
 # Defect reporting
@@ -10,7 +10,11 @@ description: Triage rules (product / test / environment), severity scale, and th
 |---|---|---|
 | `product` | The application did something the story says it must not (or failed to do what it must) | the observed value contradicts the expected result, quoted from the tool log |
 | `test` | The test case or its execution was wrong (wrong expectation, wrong element, step skipped) | the story does not actually require what the case expected; the snapshot shows a different element |
-| `environment` | The demo site or the tooling failed (error page, hourly data reset, timeout) | HTTP 5xx, empty data mid-run, a tool error |
+| `environment` | The demo site or the tooling failed (error page, timeout, site unreachable) | HTTP 5xx, a tool error, a timeout |
+| `data` | The application behaved correctly, but the test data was not what the case assumed (product renamed or gone after the hourly reset, out of stock, cart already holding items from an earlier step) | the snapshot shows different data than the preconditions; the run time is near hh:00 UTC |
+
+`environment` vs `data`: the site failing is `environment`; the site working on data the case did not expect is
+`data`. A `data` failure is fixed by the test's setup, not by the product team.
 
 Never weaken an expected result to make a case pass. If the case expected the wrong thing, classify it `test` and
 say what the right expectation is.
@@ -20,6 +24,12 @@ say what the right expectation is.
 - `medium` — a requirement is not met but there is a workaround.
 - `low` — cosmetic, or affects few users.
 Accessibility failures that block screen-reader users from a core action are at least `medium`.
+
+## Manual vs automated disagreement
+`automation-results.json` holds the automated run of the same approved cases. If a case passed by hand but failed
+automated (or the reverse), find out why from the evidence: a weak manual check, a wrong locator, data changed
+between the runs, a real intermittent fault. Add `"automationNote": "<one line with the evidence>"` to that case's
+defect entry (create a `test` or `data` entry if there is no product defect). Without a note the validator fails C11.
 
 ## defects.json format
 ```json

@@ -57,6 +57,34 @@ test('an agent can not run the approve script through the shell', () => {
   assert.equal(decide({ tool_name: 'Bash', tool_input: { command: 'npm run validate' } }, dir).allowed, true);
 });
 
+test('Bash and PowerShell block memory decisions and allow listing', () => {
+  const { dir } = project();
+  for (const tool_name of ['Bash', 'PowerShell']) {
+    for (const command of [
+      'npm run memory -- accept all --by reviewer',
+      'npm run memory -- reject MP-01 --by reviewer --note no',
+      'node scripts/memory.mjs accept MP-01 --by reviewer',
+      'node ".\\scripts\\memory.mjs" "reject" all --by reviewer --note no',
+    ]) {
+      assert.deepEqual(decide({ tool_name, tool_input: { command } }, dir), {
+        allowed: false,
+        reason: 'Accepting memory is a human step. Propose entries in 10-memory-proposals.json and ask the user to review.',
+      }, command);
+    }
+    for (const command of ['npm run memory', 'npm run memory -- list', 'node scripts/memory.mjs list accept']) {
+      assert.equal(decide({ tool_name, tool_input: { command } }, dir).allowed, true, command);
+    }
+  }
+});
+
+test('agents may write proposals but cannot write project memory or the decision record', () => {
+  const { dir, runDir } = project();
+  const write = (file_path) => decide({ tool_name: 'Write', tool_input: { file_path } }, dir);
+  assert.equal(write(join(runDir, '10-memory-proposals.json')).allowed, true);
+  assert.match(write(join(dir, 'memory', 'environment.md')).reason, /only inside the active run folder/);
+  assert.match(write(join(runDir, '10-memory-accepted.json')).reason, /written only by a hook or the operator/);
+});
+
 test('Playwright tools are blocked until a person approves', () => {
   const call = { tool_name: 'mcp__playwright__browser_snapshot', tool_input: {} };
   assert.equal(decide(call, project().dir).allowed, false);

@@ -11,9 +11,9 @@ Your findings go to the person who approves execution.
 ## What to check
 | Finding type | Look for |
 |---|---|
-| `missing-coverage` | a PRD functional requirement or an AC with no case, or a limit tested on one side only |
+| `missing-coverage` | a PRD functional requirement or an AC with no case, a limit tested on one side only, or a `differs` / `missing` developer handover gap that no case targets |
 | `duplicate` | two cases with the same steps checking the same thing |
-| `unsupported-expectation` | an `expected` result the PRD does not require (stronger, weaker, or invented) |
+| `unsupported-expectation` | an `expected` result the PRD does not require (stronger, weaker, or invented), including one taken from the developer handover instead of the PRD |
 | `hallucinated-requirement` | a requirement or AC whose quote is not in the PRD, or that adds rules the PRD doesn't state |
 | `untestable` | a step that can't be done on the public pages, or an expected result that can't be observed |
 | `other` | anything else that would make the results misleading |

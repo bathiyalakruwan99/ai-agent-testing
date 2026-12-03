@@ -5,7 +5,7 @@
 //
 // Usage: npm run validate            (active run)
 //        npm run validate -- <run dir>
-import { readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { activeRunDir } from '../.claude/hooks/guard.mjs';
@@ -13,8 +13,10 @@ import { activeRunDir } from '../.claude/hooks/guard.mjs';
 export function validateRun(runDir, projectDir) {
   const config = JSON.parse(readFileSync(resolve(projectDir, 'config/workflow.json'), 'utf8'));
   const run = readJson(join(runDir, 'run.json'));
+  const hasHandover = run !== null && Object.hasOwn(run, 'handover');
   const files = {
     prd: run ? readText(resolve(projectDir, run.prd)) : null,
+    handover: typeof run?.handover === 'string' ? readText(resolve(projectDir, run.handover)) : null,
     requirements: readJson(join(runDir, '01-requirements.json')),
     testCases: readJson(join(runDir, 'test-cases.json')),
     review: readJson(join(runDir, '03-coverage-review.json')),
@@ -30,7 +32,7 @@ export function validateRun(runDir, projectDir) {
 
   // C1 Every stage left its output.
   check('C1', 'all stage outputs exist', Object.entries(files)
-    .filter(([, value]) => value === null)
+    .filter(([key, value]) => key !== 'handover' && value === null)
     .map(([key]) => `missing or unreadable: ${key}`));
   if (checks[0].status === 'FAIL') return { runDir, checks, passed: false };
 
@@ -104,7 +106,122 @@ export function validateRun(runDir, projectDir) {
     .filter((host) => !config.allowedHosts.some((allowed) => host === allowed || host?.endsWith(`.${allowed}`)))
     .map((host) => `visited ${host}`));
 
+  check('C9', 'developer handover gaps are traceable and tested',
+    hasHandover ? handoverProblems(files, cases, config.handoverGapKinds) : []);
+
+  const automationDir = join(runDir, 'automation');
+  const specs = automationSpecs(automationDir);
+  const automation = existsSync(automationDir) ? readJson(join(runDir, 'automation-results.json')) : null;
+  const automatedTests = Array.isArray(automation?.tests) ? automation.tests : null;
+  const completed = results.filter((r) => r.status === 'PASS' || r.status === 'FAIL');
+  check('C10', 'automated tests trace to approved cases and stay on allowed hosts',
+    automationTraceProblems(automationDir, specs, automatedTests, approved, completed, config.allowedHosts));
+  check('C11', 'manual and automated results agree',
+    automationAgreementProblems(completed, automatedTests ?? [], defects));
+
   return { runDir, checks, passed: checks.every((c) => c.status === 'PASS') };
+}
+
+export function automationSpecs(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory() && entry.name !== 'test-output') {
+      return automationSpecs(join(dir, entry.name)).map((spec) => join(entry.name, spec));
+    }
+    return entry.isFile() && entry.name.endsWith('.spec.ts') ? [entry.name] : [];
+  }).sort();
+}
+
+function automationTraceProblems(dir, specs, tests, approved, completed, allowedHosts) {
+  const problems = specs.flatMap((spec) => specProblems(dir, spec, allowedHosts));
+  if (!tests) {
+    if (specs.length) problems.push('missing or unreadable: automation-results.json (expected a tests array)');
+    return problems;
+  }
+  for (const test of tests) {
+    if (!test?.caseId || !approved.includes(test.caseId)) {
+      problems.push(`${test?.title ?? '(untitled test)'}: ${test?.caseId ?? 'no caseId'} is not an approved case`);
+    }
+  }
+  for (const { id } of completed) {
+    if (approved.includes(id) && !tests.some((test) => test?.caseId === id)) {
+      problems.push(`${id} has no automated test`);
+    }
+  }
+  return problems;
+}
+
+function specProblems(dir, spec, allowedHosts) {
+  const source = readText(join(dir, spec));
+  if (source === null) return [`${spec}: unreadable spec`];
+  const problems = [];
+  for (const [url] of source.matchAll(/\bhttps?:\/\/[^\s'"\x60<>]+/gi)) {
+    if (!allowedHosts.includes(hostOf(url))) problems.push(`${spec}: URL is not on an allowed host: ${url}`);
+  }
+  for (const [label, pattern] of [
+    ['test.only', /\btest\s*\.\s*only\b/],
+    ['test.skip', /\btest\s*\.\s*skip\b/],
+    ['waitForTimeout', /\bwaitForTimeout\b/],
+  ]) {
+    if (pattern.test(source)) problems.push(`${spec}: contains ${label}`);
+  }
+  return problems;
+}
+
+function automationAgreementProblems(completed, tests, defects) {
+  const problems = [];
+  for (const { id, status } of completed) {
+    const statuses = tests.filter((test) => test?.caseId === id).map((test) => test.status);
+    if (status === 'FAIL' && statuses.includes('failed')) continue;
+    const mismatches = status === 'PASS' ? statuses.filter((s) => s !== 'passed') : statuses;
+    if (!mismatches.length) continue;
+    const explained = defects.some((d) => d.case === id && typeof d.automationNote === 'string' && d.automationNote.trim());
+    if (!explained) problems.push(`${id} manual ${status}, automated ${[...new Set(mismatches)].join(', ')}`);
+  }
+  return problems;
+}
+
+function handoverProblems(files, cases, kinds) {
+  const problems = [];
+  if (files.handover === null) problems.push('handover file unreadable');
+  const gaps = files.requirements.handoverGaps;
+  if (!Array.isArray(gaps)) return [...problems, 'handoverGaps missing'];
+
+  const prdIds = boldIds(files.prd);
+  const handoverIds = boldIds(files.handover ?? '');
+  const handoverText = normalise(files.handover ?? '');
+  const citations = new Set(cases.flatMap((c) => c.handoverGaps ?? []));
+  const gapIds = new Set();
+  for (const gap of gaps) {
+    const { id, kind, prdRef, handoverRef, quote } = gap ?? {};
+    if (gapIds.has(id)) problems.push(`duplicate gap id: ${id}`);
+    gapIds.add(id);
+    if (!kinds.includes(kind)) problems.push(`${id}: unknown kind "${kind}"`);
+    if (!prdIds.has(prdRef)) problems.push(`${id}: prdRef "${prdRef}" not found in the PRD`);
+    if ((kind === 'differs' || kind === 'extra') && files.handover !== null) {
+      if (!handoverIds.has(handoverRef)) problems.push(`${id}: handoverRef "${handoverRef}" not found in the handover`);
+      const quotedText = typeof quote === 'string' ? normalise(quote) : '';
+      if (!quotedText || !handoverText.includes(quotedText)) {
+        problems.push(`${id}: quote not found in the handover`);
+      }
+    }
+    if (kind === 'missing' && (handoverRef !== null || quote !== null)) {
+      problems.push(`${id}: missing gaps require null handoverRef and quote`);
+    }
+    if ((kind === 'differs' || kind === 'missing') && !citations.has(id)) {
+      problems.push(`${id}: no test case cites this gap`);
+    }
+  }
+  for (const c of cases) {
+    for (const id of [].concat(c.handoverGaps ?? [])) {
+      if (!gapIds.has(id)) problems.push(`${c.id} cites unknown gap ${id}`);
+    }
+  }
+  return problems;
+}
+
+function boldIds(text) {
+  return new Set(Array.from(text.matchAll(/^[ \t]*(?:[-+*][ \t]+|\d+[.)][ \t]+)?\*\*([^\s.*]+)(?=[ \t.]|\*\*(?:[ \t.]|$))/gm), (match) => match[1]));
 }
 
 export function acIds(requirements) {

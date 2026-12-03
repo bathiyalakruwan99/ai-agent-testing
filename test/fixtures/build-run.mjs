@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 
 const repo = resolve(import.meta.dirname, '../..');
 
-export function buildRun() {
+export function buildRun({ withHandover = false, withAutomation = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'qa-run-'));
   for (const sub of ['config', 'prd', '.claude/agents']) mkdirSync(join(dir, sub), { recursive: true });
   copyFileSync(join(repo, 'config/workflow.json'), join(dir, 'config/workflow.json'));
@@ -16,7 +16,18 @@ export function buildRun() {
   writeFileSync(join(dir, 'prd/test-prd.md'), [
     '# PRD', '- **FR-1 Add.** The shopper adds a product and sees a confirmation message.',
     '- **FR-2 Remove.** The shopper removes a product and its row disappears.',
+    ...(withHandover ? ['- **NFR-1** Totals use dollars.', '- **OP-1.** Undo is undecided.'] : []),
   ].join('\n'));
+  const handover = 'handover/test-prd.md';
+  const gaps = [
+    { id: 'HG-01', kind: 'differs', prdRef: 'FR-1', handoverRef: 'DH-1', quote: 'The cart opens automatically.', note: 'No confirmation message is shown.' },
+    { id: 'HG-02', kind: 'missing', prdRef: 'NFR-1', handoverRef: null, quote: null, note: 'Currency is unspecified.' },
+    { id: 'HG-03', kind: 'extra', prdRef: 'OP-1', handoverRef: 'DH-2', quote: 'Removed products can be restored.', note: 'The handover defines undo.' },
+  ];
+  if (withHandover) {
+    mkdirSync(join(dir, 'handover'));
+    writeFileSync(join(dir, handover), '# SYNTHETIC developer handover\n- **DH-1 Opens cart.** The cart opens\n  automatically.\n- **DH-2.** Removed products can be restored.');
+  }
 
   const runRel = 'qa-output/runs/R1';
   const run = join(dir, runRel);
@@ -28,7 +39,7 @@ export function buildRun() {
   const json = (name, value) => writeFileSync(join(run, name), JSON.stringify(value));
   const text = (name, value) => writeFileSync(join(run, name), value);
 
-  json('run.json', { runId: 'R1', prd: 'prd/test-prd.md' });
+  json('run.json', { runId: 'R1', prd: 'prd/test-prd.md', ...(withHandover ? { handover } : {}) });
   json('01-requirements.json', {
     prd: 'prd/test-prd.md',
     requirements: [
@@ -37,11 +48,12 @@ export function buildRun() {
     ],
     clarifications: [{ id: 'Q-01', about: 'FR-1', question: 'Which message?', assumption: 'any confirmation' }],
     testAreas: [{ id: 'TA-01', name: 'Cart', requirements: ['REQ-01', 'REQ-02'], risk: 'high', reason: 'money' }],
+    ...(withHandover ? { handoverGaps: gaps } : {}),
   });
-  text('01-requirement-analysis.md', '## Summary\n## Requirements and acceptance criteria\n## Clarification questions\n## Test areas\n## Risks\n');
+  text('01-requirement-analysis.md', '## Summary\n## Requirements and acceptance criteria\n## Clarification questions\n## Test areas\n## Risks\n## Developer handover gaps\n');
   json('test-cases.json', { cases: [
-    { id: 'TC-01', title: 'Add', requirements: ['REQ-01'], acceptanceCriteria: ['AC-01'], technique: 'positive', priority: 'high', steps: ['open product', 'click add'], expected: 'confirmation message' },
-    { id: 'TC-02', title: 'Remove', requirements: ['REQ-02'], acceptanceCriteria: ['AC-02'], technique: 'state', priority: 'high', steps: ['add item', 'open cart', 'click remove'], expected: 'row disappears and total updates' },
+    { id: 'TC-01', title: 'Add', requirements: ['REQ-01'], acceptanceCriteria: ['AC-01'], technique: 'positive', priority: 'high', steps: ['open product', 'click add'], expected: 'confirmation message', ...(withHandover ? { handoverGaps: ['HG-01'] } : {}) },
+    { id: 'TC-02', title: 'Remove', requirements: ['REQ-02'], acceptanceCriteria: ['AC-02'], technique: 'state', priority: 'high', steps: ['add item', 'open cart', 'click remove'], expected: 'row disappears and total updates', ...(withHandover ? { handoverGaps: ['HG-02'] } : {}) },
   ] });
   text('02-test-cases.md', '## Test cases\n## Coverage\n');
   json('03-coverage-review.json', { verdict: 'ready', findings: [], coverage: [] });
@@ -54,6 +66,23 @@ export function buildRun() {
   json('defects.json', { defects: [
     { id: 'DEF-01', case: 'TC-02', acceptanceCriterion: 'AC-02', classification: 'product', severity: 'medium', evidence: [{ type: 'observed-text', text: 'Total $10.00' }] },
   ] });
+  if (withAutomation) {
+    mkdirSync(join(run, 'automation'));
+    text('automation/cart.spec.ts', [
+      "import { test } from '@playwright/test';",
+      "test('TC-01 Add', async ({ page }) => { await page.goto('https://practicesoftwaretesting.com/cart'); });",
+      "test('TC-02 Remove', async () => {});",
+    ].join('\n'));
+    json('automation-results.json', {
+      ranAt: '2026-01-01T10:10:00Z',
+      playwrightVersion: '1.65.1',
+      exitCode: 1,
+      tests: [
+        { title: 'TC-01 Add', caseId: 'TC-01', status: 'passed', durationMs: 5, error: null },
+        { title: 'TC-02 Remove', caseId: 'TC-02', status: 'failed', durationMs: 7, error: 'Synthetic failure' },
+      ],
+    });
+  }
   text('06-defects.md', '## Defects\n## Blocked cases\n');
   text('07-report.md', '## Run\n## Result summary\n## Coverage\n## Test results\nTC-01 PASS, TC-02 FAIL\n## Defects\nDEF-01\n## Not approved or not run\n## Limits of this run\n');
   const log = [

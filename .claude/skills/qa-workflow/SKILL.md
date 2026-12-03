@@ -18,7 +18,8 @@ the user `npm run new-run`). Use only the commands listed in this skill; other s
 2. `npm run check-plan`: `01-requirements.json` must be OK. Then **test-designer**: PRD path + run folder.
 3. `npm run check-plan`: `test-cases.json` must be OK with no uncovered ACs. Then **test-reviewer**: PRD path + run
    folder. (It reviews; it does not edit.)
-4. **Stop.** In at most 10 lines tell the user: number of requirements, ACs, clarification questions, cases; the
+4. **Stop.** In at most 10 lines tell the user: number of requirements, ACs, clarification questions, developer
+   handover gaps (if the run has a handover), cases; the
    reviewer's verdict and its high findings; the files to read (`02-test-cases.md`, `03-coverage-review.md`); and the
    commands `npm run approve` (shows the summary) and `npm run approve -- --by "<name>" --cases all` (or a list, or
    `--reject --note "..."`). Never write `APPROVAL.json` and never continue to execution in the same turn.
@@ -26,12 +27,17 @@ the user `npm run new-run`). Use only the commands listed in this skill; other s
 ## Phase "execute"
 1. Read `APPROVAL.json`. Missing or not `approved` → stop and say so.
 2. **smoke-tester**: run folder path.
+2b. **automation-engineer**: run folder path. Then run `npm run automation` and quote its summary line exactly. If
+   it refuses (not approved, reseed window), report that and continue with defect analysis; C10/C11 will show it.
 3. **defect-analyst**: PRD path + run folder.
 4. **qa-reporter**: run folder.
 5. Run `npm run validate` and quote its PASS/FAIL lines exactly.
 6. Run `npm run evaluate` and quote its table exactly.
 7. **agent-evaluator**: run folder + PRD path.
-8. Final message: result counts, defect ids and titles, validator result, evaluation table, and where the files are.
+8. **memory-curator**: run folder path. Never accept its proposals yourself.
+9. Final message: result counts, defect ids and titles, validator result, evaluation table, the number of memory
+   proposals with the command `npm run memory` (review) and `npm run memory -- accept <ids> --by "<name>"`, and
+   where the files are.
 
 ## Rules
 - Evidence first. A blocked tool call is reported, never worked around.
