@@ -1,16 +1,19 @@
-// Run-integrity checks (C1-C8) on a SYNTHETIC run. Proves the checks work; says nothing about any model.
+// Run-integrity checks (C1-C9) on a SYNTHETIC run. Proves the checks work; says nothing about any model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { validateRun } from '../scripts/validate-run.mjs';
+import { execFileSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { readJson, readText, validateRun } from '../scripts/validate-run.mjs';
 import { buildRun } from './fixtures/build-run.mjs';
 
 const failed = ({ dir, run }) => validateRun(run, dir).checks.filter((c) => c.status === 'FAIL').map((c) => c.id);
 const problemsOf = ({ dir, run }, id) => validateRun(run, dir).checks.find((c) => c.id === id).problems;
 
 test('a consistent run passes every check', () => {
-  assert.deepEqual(failed(buildRun()), []);
+  const fixture = buildRun();
+  assert.deepEqual(failed(fixture), []);
+  assert.deepEqual(problemsOf(fixture, 'C9'), []);
 });
 
 test('C1 a missing stage output fails early', () => {
@@ -64,4 +67,79 @@ test('C8 navigation to another host fails', () => {
     at: '2026-01-01T10:05:00Z', tool: 'mcp__playwright__browser_navigate', input: { url: 'https://example.com' }, response: 'Product added to shopping cart. Total $10.00',
   }));
   assert.deepEqual(failed(fixture), ['C8']);
+});
+
+test('C9 a consistent handover run passes every check', () => {
+  const fixture = buildRun({ withHandover: true });
+  assert.deepEqual(failed(fixture), []);
+  assert.deepEqual(problemsOf(fixture, 'C9'), []);
+});
+
+const handoverFailures = [
+  ['an unreadable handover', ({ dir }) => rmSync(join(dir, 'handover/test-prd.md')), 'handover file unreadable'],
+  ['missing handoverGaps', (_, reqs) => { delete reqs.handoverGaps; }, 'handoverGaps missing'],
+  ['non-array handoverGaps', (_, reqs) => { reqs.handoverGaps = {}; }, 'handoverGaps missing'],
+  ['a duplicate gap id', (_, reqs) => { reqs.handoverGaps.push(reqs.handoverGaps[0]); }, 'duplicate gap id: HG-01'],
+  ['an unknown kind', (_, reqs) => { reqs.handoverGaps[0].kind = 'changed'; }, 'HG-01: unknown kind "changed"'],
+  ['an unknown prdRef', (_, reqs) => { reqs.handoverGaps[0].prdRef = 'FR-9'; }, 'HG-01: prdRef "FR-9" not found in the PRD'],
+  ['a plain-text prdRef', ({ dir }) => {
+    const prd = join(dir, 'prd/test-prd.md');
+    writeFileSync(prd, readText(prd).replace('**FR-1 Add.**', 'FR-1 Add.'));
+  }, 'HG-01: prdRef "FR-1" not found in the PRD'],
+  ['an unknown handoverRef', (_, reqs) => { reqs.handoverGaps[2].handoverRef = 'DH-9'; }, 'HG-03: handoverRef "DH-9" not found in the handover'],
+  ['a quote absent from the handover', (_, reqs) => { reqs.handoverGaps[0].quote = 'A confirmation appears.'; }, 'HG-01: quote not found in the handover'],
+  ['a missing gap with a quote', (_, reqs) => { reqs.handoverGaps[1].quote = 'The cart opens automatically.'; }, 'HG-02: missing gaps require null handoverRef and quote'],
+  ['a missing gap with a handoverRef', (_, reqs) => { reqs.handoverGaps[1].handoverRef = 'DH-1'; }, 'HG-02: missing gaps require null handoverRef and quote'],
+  ['an untested differs gap', (_, reqs, cases) => { delete cases.cases[0].handoverGaps; }, 'HG-01: no test case cites this gap'],
+  ['an untested missing gap', (_, reqs, cases) => { delete cases.cases[1].handoverGaps; }, 'HG-02: no test case cites this gap'],
+  ['a case citing an unknown gap', (_, reqs, cases) => { cases.cases[0].handoverGaps.push('HG-99'); }, 'TC-01 cites unknown gap HG-99'],
+];
+
+for (const [name, mutate, problem] of handoverFailures) {
+  test(`C9 rejects ${name}`, () => {
+    const fixture = buildRun({ withHandover: true });
+    const reqs = readJson(join(fixture.run, '01-requirements.json'));
+    const cases = readJson(join(fixture.run, 'test-cases.json'));
+    mutate(fixture, reqs, cases);
+    fixture.json('01-requirements.json', reqs);
+    fixture.json('test-cases.json', cases);
+    assert.deepEqual(failed(fixture), ['C9']);
+    assert.deepEqual(problemsOf(fixture, 'C9'), [problem]);
+  });
+}
+
+function runCopiedScript(dir, script, files = []) {
+  const repo = resolve(import.meta.dirname, '..');
+  for (const file of [script, ...files]) {
+    const target = join(dir, file);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(join(repo, file), target);
+  }
+  return execFileSync(process.execPath, [join(dir, script)], { cwd: dir, encoding: 'utf8' });
+}
+
+test('new-run records and prints a handover only when present', (t) => {
+  for (const withHandover of [true, false]) {
+    const { dir } = buildRun({ withHandover });
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const output = runCopiedScript(dir, 'scripts/new-run.mjs');
+    const active = readText(join(dir, 'qa-output/.active-run'));
+    const run = readJson(join(dir, 'qa-output/runs', active, 'run.json'));
+    assert.equal(Object.hasOwn(run, 'handover'), withHandover);
+    if (withHandover) assert.equal(run.handover, 'handover/test-prd.md');
+    assert.equal(output.split(/\r?\n/).includes('Handover: handover/test-prd.md'), withHandover);
+  }
+});
+
+test('check-plan prints handover gap counts only when a handover is recorded', (t) => {
+  for (const withHandover of [true, false]) {
+    const { dir } = buildRun({ withHandover });
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const output = runCopiedScript(dir, 'scripts/check-plan.mjs', ['scripts/validate-run.mjs', '.claude/hooks/guard.mjs']);
+    if (withHandover) {
+      assert.match(output, /01-requirements\.json[^\r\n]*\r?\nhandover gaps: 3 \(differs 1, missing 1, extra 1\)/);
+    } else {
+      assert.doesNotMatch(output, /handover gaps:/);
+    }
+  }
 });

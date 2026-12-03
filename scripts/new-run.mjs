@@ -21,8 +21,12 @@ const runId = `${stamp}-${prd}`;
 const runDir = resolve(projectDir, config.runsDir, runId);
 mkdirSync(resolve(runDir, 'evidence'), { recursive: true });
 mkdirSync(resolve(runDir, 'transcripts'), { recursive: true });
-writeFileSync(resolve(runDir, 'run.json'), `${JSON.stringify({ runId, prd: `prd/${prd}.md`, startedAt: new Date().toISOString() }, null, 2)}\n`);
+const run = { runId, prd: `prd/${prd}.md`, startedAt: new Date().toISOString() };
+const handover = `handover/${prd}.md`;
+if (existsSync(resolve(projectDir, handover))) run.handover = handover;
+writeFileSync(resolve(runDir, 'run.json'), `${JSON.stringify(run, null, 2)}\n`);
 writeFileSync(resolve(projectDir, config.activeRunFile), runId);
 
 console.log(`Active run: ${config.runsDir}/${runId}`);
+if (run.handover) console.log(`Handover: ${run.handover}`);
 console.log('Next: in Claude Code, "Run the qa-workflow skill, phase plan."');

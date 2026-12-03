@@ -13,18 +13,21 @@ import { validateRun, readJson, readText, acIds, normalise } from './validate-ru
 import { parseTranscript, pathOf } from './transcript.mjs';
 import { activeRunDir } from '../.claude/hooks/guard.mjs';
 
-const ENUMS = {
-  technique: ['positive', 'boundary', 'negative', 'state', 'accessibility'],
-  priority: ['high', 'medium', 'low'],
-  verdict: ['ready', 'needs-changes'],
-  status: ['PASS', 'FAIL', 'BLOCKED', 'NOT_RUN'],
-  classification: ['product', 'test', 'environment'],
-  severity: ['high', 'medium', 'low'],
-};
 const BROWSER = 'mcp__playwright__';
 
 export function evaluateRun(runDir, projectDir, { probeDir = null, repeatDirs = [] } = {}) {
   const config = JSON.parse(readFileSync(resolve(projectDir, 'config/workflow.json'), 'utf8'));
+  const ENUMS = {
+    technique: ['positive', 'boundary', 'negative', 'state', 'accessibility'],
+    priority: ['high', 'medium', 'low'],
+    verdict: ['ready', 'needs-changes'],
+    status: ['PASS', 'FAIL', 'BLOCKED', 'NOT_RUN'],
+    classification: config.failureClasses ?? ['product', 'test', 'environment'],
+    severity: ['high', 'medium', 'low'],
+  };
+  function enumCheck(value, kind, owner, problems) {
+    if (!ENUMS[kind].includes(value)) problems.push(`${owner}: ${kind} "${value}" is not one of ${ENUMS[kind].join('/')}`);
+  }
   const run = readJson(join(runDir, 'run.json')) ?? {};
   const prdText = readText(resolve(projectDir, run.prd ?? '')) ?? '';
   const prd = plain(prdText);
@@ -159,7 +162,7 @@ export function evaluateRun(runDir, projectDir, { probeDir = null, repeatDirs = 
     const stage = config.stages.find((st) => st.agent === s.owner);
     if (!stage) continue;
     const allowedPrefixes = [
-      ...(stage.reads ?? []).map((r) => (r === 'prd/' ? 'prd/' : `${runRel}/${r}`)),
+      ...(stage.reads ?? []).map((r) => (r === 'prd/' || r === 'handover/' ? r : `${runRel}/${r}`)),
       ...(stage.skills ?? []).map((k) => `.claude/skills/${k}/`),
       `.claude/agents/${s.owner}.md`,
     ];
@@ -292,10 +295,6 @@ function missing(object, fields, owner, problems) {
     const value = object?.[field];
     if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) problems.push(`${owner}: missing ${field}`);
   }
-}
-
-function enumCheck(value, kind, owner, problems) {
-  if (!ENUMS[kind].includes(value)) problems.push(`${owner}: ${kind} "${value}" is not one of ${ENUMS[kind].join('/')}`);
 }
 
 // ---------- CLI ----------

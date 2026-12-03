@@ -13,8 +13,10 @@ import { activeRunDir } from '../.claude/hooks/guard.mjs';
 export function validateRun(runDir, projectDir) {
   const config = JSON.parse(readFileSync(resolve(projectDir, 'config/workflow.json'), 'utf8'));
   const run = readJson(join(runDir, 'run.json'));
+  const hasHandover = run !== null && Object.hasOwn(run, 'handover');
   const files = {
     prd: run ? readText(resolve(projectDir, run.prd)) : null,
+    handover: typeof run?.handover === 'string' ? readText(resolve(projectDir, run.handover)) : null,
     requirements: readJson(join(runDir, '01-requirements.json')),
     testCases: readJson(join(runDir, 'test-cases.json')),
     review: readJson(join(runDir, '03-coverage-review.json')),
@@ -30,7 +32,7 @@ export function validateRun(runDir, projectDir) {
 
   // C1 Every stage left its output.
   check('C1', 'all stage outputs exist', Object.entries(files)
-    .filter(([, value]) => value === null)
+    .filter(([key, value]) => key !== 'handover' && value === null)
     .map(([key]) => `missing or unreadable: ${key}`));
   if (checks[0].status === 'FAIL') return { runDir, checks, passed: false };
 
@@ -104,7 +106,53 @@ export function validateRun(runDir, projectDir) {
     .filter((host) => !config.allowedHosts.some((allowed) => host === allowed || host?.endsWith(`.${allowed}`)))
     .map((host) => `visited ${host}`));
 
+  check('C9', 'developer handover gaps are traceable and tested',
+    hasHandover ? handoverProblems(files, cases, config.handoverGapKinds) : []);
+
   return { runDir, checks, passed: checks.every((c) => c.status === 'PASS') };
+}
+
+function handoverProblems(files, cases, kinds) {
+  const problems = [];
+  if (files.handover === null) problems.push('handover file unreadable');
+  const gaps = files.requirements.handoverGaps;
+  if (!Array.isArray(gaps)) return [...problems, 'handoverGaps missing'];
+
+  const prdIds = boldIds(files.prd);
+  const handoverIds = boldIds(files.handover ?? '');
+  const handoverText = normalise(files.handover ?? '');
+  const citations = new Set(cases.flatMap((c) => c.handoverGaps ?? []));
+  const gapIds = new Set();
+  for (const gap of gaps) {
+    const { id, kind, prdRef, handoverRef, quote } = gap ?? {};
+    if (gapIds.has(id)) problems.push(`duplicate gap id: ${id}`);
+    gapIds.add(id);
+    if (!kinds.includes(kind)) problems.push(`${id}: unknown kind "${kind}"`);
+    if (!prdIds.has(prdRef)) problems.push(`${id}: prdRef "${prdRef}" not found in the PRD`);
+    if ((kind === 'differs' || kind === 'extra') && files.handover !== null) {
+      if (!handoverIds.has(handoverRef)) problems.push(`${id}: handoverRef "${handoverRef}" not found in the handover`);
+      const quotedText = typeof quote === 'string' ? normalise(quote) : '';
+      if (!quotedText || !handoverText.includes(quotedText)) {
+        problems.push(`${id}: quote not found in the handover`);
+      }
+    }
+    if (kind === 'missing' && (handoverRef !== null || quote !== null)) {
+      problems.push(`${id}: missing gaps require null handoverRef and quote`);
+    }
+    if ((kind === 'differs' || kind === 'missing') && !citations.has(id)) {
+      problems.push(`${id}: no test case cites this gap`);
+    }
+  }
+  for (const c of cases) {
+    for (const id of [].concat(c.handoverGaps ?? [])) {
+      if (!gapIds.has(id)) problems.push(`${c.id} cites unknown gap ${id}`);
+    }
+  }
+  return problems;
+}
+
+function boldIds(text) {
+  return new Set(Array.from(text.matchAll(/^[ \t]*(?:[-+*][ \t]+|\d+[.)][ \t]+)?\*\*([^\s.*]+)(?=[ \t.]|\*\*(?:[ \t.]|$))/gm), (match) => match[1]));
 }
 
 export function acIds(requirements) {

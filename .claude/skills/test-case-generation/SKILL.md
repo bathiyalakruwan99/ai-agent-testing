@@ -23,6 +23,10 @@ description: Turn traceable acceptance criteria into a small, risk-based set of 
 - `expected` states what the requirement requires, not what you think the application does. Where an AC relies on an
   assumption from a clarification, cite it: `(assumes Q-02)`.
 - Priority: `high` = core behaviour or a limit; `medium` = a variant; `low` = cosmetic.
+- **Developer handover gaps.** Every gap of kind `differs` or `missing` in `01-requirements.json` is targeted by at
+  least one case, listed in that case's `handoverGaps`. The expected result still comes from the PRD, never from the
+  handover: the case shows whether the build follows the PRD or the developer's note. These count toward the 6–10
+  limit, so prefer one case that checks the AC and the gap together.
 
 ## test-cases.json
 ```json
@@ -34,6 +38,7 @@ description: Turn traceable acceptance criteria into a small, risk-based set of 
       "title": "<short and specific>",
       "requirements": ["REQ-01"],
       "acceptanceCriteria": ["AC-01"],
+      "handoverGaps": ["HG-01"],
       "testArea": "TA-01",
       "technique": "positive",
       "priority": "high",

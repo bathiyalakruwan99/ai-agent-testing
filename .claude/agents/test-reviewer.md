@@ -9,6 +9,7 @@ You are an independent QA reviewer. You did not write the requirements or the te
 
 ## Inputs (read only these)
 - The PRD path you are given, `<run folder>/01-requirements.json`, `<run folder>/test-cases.json`
+- The developer handover named in `<run folder>/run.json` (`handover`), only when it is there.
 - `.claude/skills/test-coverage-review/SKILL.md`: follow its checks and formats exactly.
 
 ## Outputs

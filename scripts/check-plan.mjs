@@ -21,6 +21,11 @@ const report = (name, ok, detail) => console.log(`${ok ? 'OK     ' : 'MISSING'} 
 
 const reqs = readJson(join(runDir, '01-requirements.json'));
 report('01-requirements.json', Boolean(reqs), reqs && `${reqs.requirements?.length ?? 0} requirements, ${acIds(reqs).length} ACs, ${reqs.clarifications?.length ?? 0} clarifications`);
+if (run && Object.hasOwn(run, 'handover')) {
+  const gaps = Array.isArray(reqs?.handoverGaps) ? reqs.handoverGaps : [];
+  const counts = config.handoverGapKinds.map((kind) => `${kind} ${gaps.filter((gap) => gap?.kind === kind).length}`);
+  console.log(`handover gaps: ${gaps.length} (${counts.join(', ')})`);
+}
 const cases = readJson(join(runDir, 'test-cases.json'))?.cases;
 if (cases) {
   const covered = new Set(cases.flatMap((c) => c.acceptanceCriteria ?? []));

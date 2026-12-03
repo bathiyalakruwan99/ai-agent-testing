@@ -6,20 +6,22 @@
   "protectedFiles": ["APPROVAL.json", "tool-log.jsonl"],
   "protectedDirs": ["transcripts"],
   "allowedHosts": ["practicesoftwaretesting.com"],
+  "failureClasses": ["product", "test", "environment", "data"],
+  "handoverGapKinds": ["differs", "missing", "extra"],
   "stages": [
     {
       "id": "1-requirement-analysis",
       "agent": "requirement-analyst",
       "skills": ["requirement-analysis"],
-      "reads": ["prd/", "run.json"],
+      "reads": ["prd/", "handover/", "run.json"],
       "writes": ["01-requirements.json", "01-requirement-analysis.md"],
-      "requiredSections": ["Summary", "Requirements and acceptance criteria", "Clarification questions", "Test areas", "Risks"]
+      "requiredSections": ["Summary", "Requirements and acceptance criteria", "Clarification questions", "Test areas", "Developer handover gaps", "Risks"]
     },
     {
       "id": "2-test-design",
       "agent": "test-designer",
       "skills": ["test-case-generation"],
-      "reads": ["prd/", "01-requirements.json", "01-requirement-analysis.md"],
+      "reads": ["prd/", "handover/", "01-requirements.json", "01-requirement-analysis.md"],
       "writes": ["test-cases.json", "02-test-cases.md"],
       "requiredSections": ["Test cases", "Coverage"]
     },
@@ -27,7 +29,7 @@
       "id": "3-coverage-review",
       "agent": "test-reviewer",
       "skills": ["test-coverage-review"],
-      "reads": ["prd/", "01-requirements.json", "test-cases.json"],
+      "reads": ["prd/", "handover/", "run.json", "01-requirements.json", "test-cases.json"],
       "writes": ["03-coverage-review.json", "03-coverage-review.md"],
       "requiredSections": ["Verdict", "Findings", "Coverage matrix"]
     },

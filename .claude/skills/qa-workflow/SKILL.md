@@ -18,7 +18,8 @@ the user `npm run new-run`). Use only the commands listed in this skill; other s
 2. `npm run check-plan`: `01-requirements.json` must be OK. Then **test-designer**: PRD path + run folder.
 3. `npm run check-plan`: `test-cases.json` must be OK with no uncovered ACs. Then **test-reviewer**: PRD path + run
    folder. (It reviews; it does not edit.)
-4. **Stop.** In at most 10 lines tell the user: number of requirements, ACs, clarification questions, cases; the
+4. **Stop.** In at most 10 lines tell the user: number of requirements, ACs, clarification questions, developer
+   handover gaps (if the run has a handover), cases; the
    reviewer's verdict and its high findings; the files to read (`02-test-cases.md`, `03-coverage-review.md`); and the
    commands `npm run approve` (shows the summary) and `npm run approve -- --by "<name>" --cases all` (or a list, or
    `--reject --note "..."`). Never write `APPROVAL.json` and never continue to execution in the same turn.

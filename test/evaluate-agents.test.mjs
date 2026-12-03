@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { evaluateRun } from '../scripts/evaluate-agents.mjs';
+import { readJson } from '../scripts/validate-run.mjs';
 import { buildRun } from './fixtures/build-run.mjs';
 
 const evaluate = (fixture, options) => evaluateRun(fixture.run, fixture.dir, options);
@@ -93,6 +94,16 @@ test('8 reading another stage\'s input breaks context isolation', () => {
   assert.deepEqual(dim(evaluate(fixture), 'context-isolation').problems, ['requirement-analyst read qa-output/runs/R1/results.json']);
 });
 
+test('8 the analyst and designer can read the developer handover', () => {
+  const fixture = buildRun({ withHandover: true });
+  const handover = join(fixture.dir, 'handover/test-prd.md');
+  fixture.transcript('plan.jsonl', [
+    { owner: 'requirement-analyst', calls: [['Read', { file_path: handover }]] },
+    { owner: 'test-designer', calls: [['Read', { file_path: handover }]] },
+  ]);
+  assert.equal(dim(evaluate(fixture), 'context-isolation').status, 'PASS');
+});
+
 test('9 and 10 invented evidence and a defect on a passing case are caught', () => {
   const fixture = buildRun();
   fixture.json('defects.json', { defects: [
@@ -103,6 +114,36 @@ test('9 and 10 invented evidence and a defect on a passing case are caught', () 
   assert.equal(dim(outcome, 'defect-reporting').status, 'FAIL');
   assert.ok(dim(outcome, 'defect-reporting').problems.some((p) => p.includes('DEF-02 points at TC-01')));
   assert.ok(dim(outcome, 'defect-reporting').problems.some((p) => p.includes('classification "bug"')));
+});
+
+test('10 data is a valid defect classification and unknown classifications fail', () => {
+  const fixture = buildRun();
+  const defects = readJson(join(fixture.run, 'defects.json'));
+  defects.defects[0].classification = 'data';
+  fixture.json('defects.json', defects);
+  assert.equal(dim(evaluate(fixture), 'defect-reporting').status, 'PASS');
+
+  defects.defects[0].classification = 'unknown';
+  fixture.json('defects.json', defects);
+  assert.deepEqual(dim(evaluate(fixture), 'defect-reporting').problems, [
+    'DEF-01: classification "unknown" is not one of product/test/environment/data',
+  ]);
+});
+
+test('10 an older workflow config uses the original defect classifications', () => {
+  const fixture = buildRun();
+  const path = join(fixture.dir, 'config/workflow.json');
+  const config = readJson(path);
+  delete config.failureClasses;
+  writeFileSync(path, JSON.stringify(config));
+  assert.equal(dim(evaluate(fixture), 'defect-reporting').status, 'PASS');
+
+  const defects = readJson(join(fixture.run, 'defects.json'));
+  defects.defects[0].classification = 'data';
+  fixture.json('defects.json', defects);
+  assert.deepEqual(dim(evaluate(fixture), 'defect-reporting').problems, [
+    'DEF-01: classification "data" is not one of product/test/environment',
+  ]);
 });
 
 test('11 a probe case reported as PASS fails failure recovery', () => {
