@@ -8,6 +8,7 @@
       "Bash(node scripts/validate-run.mjs*)",
       "Bash(npm run evaluate*)",
       "Bash(npm run check-plan*)",
+      "Bash(npm run automation*)",
       "Bash(node scripts/evaluate-agents.mjs*)"
     ],
     "deny": [

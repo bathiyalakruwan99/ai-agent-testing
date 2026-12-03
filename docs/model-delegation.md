@@ -1,40 +1,48 @@
 # Model delegation
 
 Different steps need different kinds of work. Matching the worker to the step keeps cost down without lowering
-quality where judgement matters.
+quality where judgement matters. This page separates three things on purpose: what the workflow is **designed** to
+use, what was **actually used to build** this repository, and what a **recorded run** used. Only the last one is
+evidence about the workflow itself.
 
-## Inside this repository (what the recorded run used)
+## 1. Inside the workflow (design, set in `config/workflow.json` and each agent's `model:` line)
 | Stage | Worker | Why |
 |---|---|---|
 | Orchestration (`qa-workflow` skill) | main Claude Code session | coordinates, checks handoffs, stops at the gate |
-| 1 Requirement analysis | subagent on `sonnet` | judgement: ambiguities, testability |
+| 1 Requirement analysis (+ developer handover gaps) | subagent on `sonnet` | judgement: ambiguities, testability, where the build may differ |
 | 2 Test design | subagent on `sonnet` | judgement: techniques, boundaries |
-| 3 Approval | **a person** | accountability: what may run against a live system |
-| 4 Execution | subagent on `sonnet` with Playwright MCP | judgement while driving a real browser |
-| 5 Defect analysis | subagent on `sonnet` | judgement: product vs test vs environment |
-| 6 Report | subagent on `haiku` | formatting only; all decisions are already in the JSON files |
-| 7 Validation | `node scripts/validate-run.mjs` | deterministic; no model; same answer every time |
+| 3 Coverage review | subagent on `opus` | independent: a different model from the authors |
+| 4 Approval | **a person** (`npm run approve`) | accountability: what may run against a live system |
+| 5 Smoke testing | subagent on `sonnet` with Playwright MCP | judgement while driving a real browser |
+| 5b Automation | subagent on `sonnet` writes one Playwright spec; `npm run automation` runs it | repeatable check that does not depend on the agent's own report |
+| 6 Defect analysis | subagent on `sonnet` | judgement: product / test / environment / data |
+| 7 Report | subagent on `haiku` | formatting only; all decisions are already in the JSON files |
+| 8 Validation | `npm run validate` | deterministic; no model; same answer every time |
+| 9 Agent evaluation | `npm run evaluate` (script) + subagent on `opus` | scripted scores first; the model may only add labelled notes |
 
-The model per subagent is set by the `model:` line in its front matter. The run's transcripts record which model
-actually answered each step; the example run's `session-summary.json` lists them.
+The run's transcripts record which model actually answered each step.
 
-## The general pattern (beyond Claude)
-The same idea extends to other assistants. A lead model plans and judges, and other workers take narrow jobs:
+## 2. How this repository was built (development, not part of a run)
+The owner works with several assistants through a private task router (not published: it holds account settings).
+For this repository:
 
-| Kind of work | Typical worker |
-|---|---|
-| Planning, triage, final acceptance | lead model (here: Claude) |
-| Writing or reviewing code | a coding assistant (e.g. a Codex-style CLI), with a different model reviewing than writing |
-| Research and long documents | a long-context model (e.g. Gemini) |
-| Routine, low-risk work (summaries, boilerplate) | a cheaper model (e.g. an open-weights model through an API router) |
-| Fixed, repeatable steps | a plain script: no model at all |
+| Work | Worker | How it was checked |
+|---|---|---|
+| Design of agents, skills, hooks, checks; triage; final review | Claude (Claude Code) | owner review |
+| Script and test code (for example the handover check C9, the `data` failure class, the automation runner) | Codex CLI, in an isolated git worktree, returning a patch | Claude read every patch and re-ran `npm test` before applying it |
+| The fictional developer handover draft (`handover/`) | Gemini CLI | Claude checked it against the brief: 8 items, exactly 5 planted gaps |
+| Routine drafts and summaries | an open-weights model through an API router | fact-checked by script or by Claude |
 
-Rules that make this safe:
-1. **Brief through files.** Give a worker the file paths and a short task statement, never chat history or secrets.
+Rules that made this safe:
+1. **Brief through files.** A worker gets file paths and a short task statement, never chat history or secrets.
 2. **A worker's output is a claim.** The lead re-runs the check (tests, validator) before accepting it.
 3. **Reviewer ≠ author.** Code written by one model is reviewed by another, or by a person.
-4. **Judgement stays with the lead and the human.** Triage, approval and release decisions are not delegated to
-   the cheapest worker.
+4. **Judgement stays with the lead and the human.** Triage, approval and release decisions are not delegated.
 
-This repository only demonstrates the Claude-side delegation (subagents on different models, plus a script).
-Wiring in external assistants is environment-specific and is left out on purpose.
+## 3. In a recorded run (evidence)
+| Worker | Status |
+|---|---|
+| Claude models (per stage, section 1) | used in the plan-phase runs so far; the first approved end-to-end run is pending |
+| Codex / Gemini as cross-reviewers of a run | **proposed, not yet exercised** inside a run |
+
+This table is updated from the recorded run's files only. Anything not run says so.

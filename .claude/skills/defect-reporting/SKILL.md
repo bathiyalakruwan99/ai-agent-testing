@@ -25,6 +25,12 @@ say what the right expectation is.
 - `low` — cosmetic, or affects few users.
 Accessibility failures that block screen-reader users from a core action are at least `medium`.
 
+## Manual vs automated disagreement
+`automation-results.json` holds the automated run of the same approved cases. If a case passed by hand but failed
+automated (or the reverse), find out why from the evidence: a weak manual check, a wrong locator, data changed
+between the runs, a real intermittent fault. Add `"automationNote": "<one line with the evidence>"` to that case's
+defect entry (create a `test` or `data` entry if there is no product defect). Without a note the validator fails C11.
+
 ## defects.json format
 ```json
 {

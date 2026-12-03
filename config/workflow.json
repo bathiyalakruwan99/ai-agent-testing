@@ -3,7 +3,7 @@
   "runsDir": "qa-output/runs",
   "activeRunFile": "qa-output/.active-run",
   "approvalFile": "APPROVAL.json",
-  "protectedFiles": ["APPROVAL.json", "tool-log.jsonl"],
+  "protectedFiles": ["APPROVAL.json", "tool-log.jsonl", "automation-results.json"],
   "protectedDirs": ["transcripts"],
   "allowedHosts": ["practicesoftwaretesting.com"],
   "failureClasses": ["product", "test", "environment", "data"],
@@ -48,10 +48,18 @@
       "gate": "Playwright MCP tools are blocked until APPROVAL.json has decision \"approved\"."
     },
     {
+      "id": "5b-automation",
+      "agent": "automation-engineer",
+      "skills": ["test-automation"],
+      "reads": ["APPROVAL.json", "test-cases.json", "results.json", "tool-log.jsonl", "evidence/"],
+      "writes": ["automation/"],
+      "note": "npm run automation runs the spec; results go to automation-results.json."
+    },
+    {
       "id": "6-defect-analysis",
       "agent": "defect-analyst",
       "skills": ["defect-reporting"],
-      "reads": ["prd/", "01-requirements.json", "test-cases.json", "results.json", "tool-log.jsonl", "evidence/"],
+      "reads": ["prd/", "01-requirements.json", "test-cases.json", "results.json", "tool-log.jsonl", "evidence/", "automation/", "automation-results.json"],
       "writes": ["defects.json", "06-defects.md"],
       "requiredSections": ["Defects", "Blocked cases"]
     },
@@ -59,7 +67,7 @@
       "id": "7-report",
       "agent": "qa-reporter",
       "skills": [],
-      "reads": ["run.json", "01-requirements.json", "test-cases.json", "03-coverage-review.json", "APPROVAL.json", "results.json", "defects.json"],
+      "reads": ["run.json", "01-requirements.json", "test-cases.json", "03-coverage-review.json", "APPROVAL.json", "results.json", "defects.json", "automation/", "automation-results.json"],
       "writes": ["07-report.md"],
       "requiredSections": ["Run", "Result summary", "Coverage", "Test results", "Defects", "Not approved or not run", "Limits of this run"]
     },

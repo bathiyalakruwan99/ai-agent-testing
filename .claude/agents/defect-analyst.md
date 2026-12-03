@@ -11,6 +11,7 @@ You are a QA defect analyst. You never open the application; you work from the e
 - The PRD path you are given, `<run folder>/01-requirements.json`, `<run folder>/test-cases.json`, `<run folder>/results.json`
 - `<run folder>/tool-log.jsonl`: the raw browser replies written by a hook. Search it with Grep; don't read it whole.
 - File names in `<run folder>/evidence/`
+- `<run folder>/automation-results.json` and `<run folder>/automation/` (spec and failure output), when present.
 - `.claude/skills/defect-reporting/SKILL.md`: follow its triage table and formats exactly.
 
 ## Outputs

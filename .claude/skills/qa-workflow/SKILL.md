@@ -27,6 +27,8 @@ the user `npm run new-run`). Use only the commands listed in this skill; other s
 ## Phase "execute"
 1. Read `APPROVAL.json`. Missing or not `approved` → stop and say so.
 2. **smoke-tester**: run folder path.
+2b. **automation-engineer**: run folder path. Then run `npm run automation` and quote its summary line exactly. If
+   it refuses (not approved, reseed window), report that and continue with defect analysis; C10/C11 will show it.
 3. **defect-analyst**: PRD path + run folder.
 4. **qa-reporter**: run folder.
 5. Run `npm run validate` and quote its PASS/FAIL lines exactly.

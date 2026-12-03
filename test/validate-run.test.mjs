@@ -1,4 +1,4 @@
-// Run-integrity checks (C1-C9) on a SYNTHETIC run. Proves the checks work; says nothing about any model.
+// Run-integrity checks (C1-C11) on a SYNTHETIC run. Proves the checks work; says nothing about any model.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -14,6 +14,8 @@ test('a consistent run passes every check', () => {
   const fixture = buildRun();
   assert.deepEqual(failed(fixture), []);
   assert.deepEqual(problemsOf(fixture, 'C9'), []);
+  assert.deepEqual(problemsOf(fixture, 'C10'), []);
+  assert.deepEqual(problemsOf(fixture, 'C11'), []);
 });
 
 test('C1 a missing stage output fails early', () => {
@@ -107,6 +109,116 @@ for (const [name, mutate, problem] of handoverFailures) {
     assert.deepEqual(problemsOf(fixture, 'C9'), [problem]);
   });
 }
+
+function automationRun(t) {
+  const fixture = buildRun({ withAutomation: true });
+  t.after(() => rmSync(fixture.dir, { recursive: true, force: true }));
+  return fixture;
+}
+
+test('C10 and C11 accept matching automation on an allowed host', (t) => {
+  const fixture = automationRun(t);
+  assert.deepEqual(failed(fixture), []);
+});
+
+test('C10 requires readable results when a spec exists', (t) => {
+  const fixture = automationRun(t);
+  rmSync(join(fixture.run, 'automation-results.json'));
+  assert.deepEqual(failed(fixture), ['C10']);
+  assert.match(problemsOf(fixture, 'C10')[0], /missing or unreadable: automation-results\.json/);
+  fixture.json('automation-results.json', { tests: {} });
+  assert.deepEqual(failed(fixture), ['C10']);
+});
+
+test('C10 requires approved case IDs and coverage of manual PASS and FAIL', (t) => {
+  const fixture = automationRun(t);
+  fixture.json('automation-results.json', { tests: [
+    { title: 'Untitled', caseId: null },
+    { title: 'TC-99 Unknown', caseId: 'TC-99' },
+  ] });
+  assert.deepEqual(failed(fixture), ['C10']);
+  assert.deepEqual(problemsOf(fixture, 'C10'), [
+    'Untitled: no caseId is not an approved case',
+    'TC-99 Unknown: TC-99 is not an approved case',
+    'TC-01 has no automated test',
+    'TC-02 has no automated test',
+  ]);
+});
+
+test('C10 exempts approved manual cases without PASS or FAIL', (t) => {
+  const fixture = automationRun(t);
+  const results = readJson(join(fixture.run, 'results.json'));
+  results.cases[0].status = 'BLOCKED';
+  fixture.json('results.json', results);
+  const automation = readJson(join(fixture.run, 'automation-results.json'));
+  automation.tests.shift();
+  fixture.json('automation-results.json', automation);
+  assert.deepEqual(failed(fixture), []);
+});
+
+test('C10 rejects off-host spec URLs and forbidden Playwright calls', (t) => {
+  const fixture = automationRun(t);
+  fixture.text('automation/cart.spec.ts', [
+    "test.only('TC-01 Add', async ({ page }) => {",
+    "  await page.goto('http://example.test/cart');",
+    "  await page.goto('https://practicesoftwaretesting.com.example.test/cart');",
+    '  await page.waitForTimeout(100);',
+    '});',
+    "test . skip('TC-02 Remove', async () => {});",
+  ].join('\n'));
+  assert.deepEqual(failed(fixture), ['C10']);
+  assert.deepEqual(problemsOf(fixture, 'C10'), [
+    'cart.spec.ts: URL is not on an allowed host: http://example.test/cart',
+    'cart.spec.ts: URL is not on an allowed host: https://practicesoftwaretesting.com.example.test/cart',
+    'cart.spec.ts: contains test.only',
+    'cart.spec.ts: contains test.skip',
+    'cart.spec.ts: contains waitForTimeout',
+  ]);
+});
+
+test('C11 requires all tests to pass for manual PASS and one failure for manual FAIL', (t) => {
+  const fixture = automationRun(t);
+  const automation = readJson(join(fixture.run, 'automation-results.json'));
+  automation.tests[1].status = 'passed';
+  automation.tests.push({ title: 'TC-01 Check again', caseId: 'TC-01', status: 'failed' });
+  fixture.json('automation-results.json', automation);
+  assert.deepEqual(failed(fixture), ['C11']);
+  assert.deepEqual(problemsOf(fixture, 'C11'), [
+    'TC-01 manual PASS, automated failed',
+    'TC-02 manual FAIL, automated passed',
+  ]);
+  automation.tests.push({ title: 'TC-02 Check again', caseId: 'TC-02', status: 'failed' });
+  fixture.json('automation-results.json', automation);
+  assert.deepEqual(problemsOf(fixture, 'C11'), ['TC-01 manual PASS, automated failed']);
+});
+
+test('C11 treats skipped and timed-out tests as neither passes nor failures', (t) => {
+  const fixture = automationRun(t);
+  fixture.json('automation-results.json', { tests: [
+    { title: 'TC-01 Add', caseId: 'TC-01', status: 'skipped' },
+    { title: 'TC-02 Remove', caseId: 'TC-02', status: 'timedOut' },
+  ] });
+  assert.deepEqual(problemsOf(fixture, 'C11'), [
+    'TC-01 manual PASS, automated skipped',
+    'TC-02 manual FAIL, automated timedOut',
+  ]);
+});
+
+test('C11 accepts a mismatch explained by a nonblank automationNote for that case', (t) => {
+  const fixture = automationRun(t);
+  const automation = readJson(join(fixture.run, 'automation-results.json'));
+  automation.tests[1].status = 'passed';
+  fixture.json('automation-results.json', automation);
+  const defects = readJson(join(fixture.run, 'defects.json'));
+  for (const note of [undefined, '  ', 42]) {
+    defects.defects[0].automationNote = note;
+    fixture.json('defects.json', defects);
+    assert.deepEqual(problemsOf(fixture, 'C11'), ['TC-02 manual FAIL, automated passed']);
+  }
+  defects.defects[0].automationNote = 'The data differed between runs.';
+  fixture.json('defects.json', defects);
+  assert.deepEqual(failed(fixture), []);
+});
 
 function runCopiedScript(dir, script, files = []) {
   const repo = resolve(import.meta.dirname, '..');

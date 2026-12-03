@@ -5,15 +5,21 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "new-run": "node scripts/new-run.mjs",
     "new-probe": "node scripts/new-probe.mjs",
     "approve": "node scripts/approve.mjs",
+    "automation": "node scripts/run-automation.mjs",
     "validate": "node scripts/validate-run.mjs",
     "evaluate": "node scripts/evaluate-agents.mjs",
     "check-plan": "node scripts/check-plan.mjs",
     "check": "node scripts/check-repo.mjs",
     "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }

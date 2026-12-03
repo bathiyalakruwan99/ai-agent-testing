@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 
 const repo = resolve(import.meta.dirname, '../..');
 
-export function buildRun({ withHandover = false } = {}) {
+export function buildRun({ withHandover = false, withAutomation = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'qa-run-'));
   for (const sub of ['config', 'prd', '.claude/agents']) mkdirSync(join(dir, sub), { recursive: true });
   copyFileSync(join(repo, 'config/workflow.json'), join(dir, 'config/workflow.json'));
@@ -66,6 +66,23 @@ export function buildRun({ withHandover = false } = {}) {
   json('defects.json', { defects: [
     { id: 'DEF-01', case: 'TC-02', acceptanceCriterion: 'AC-02', classification: 'product', severity: 'medium', evidence: [{ type: 'observed-text', text: 'Total $10.00' }] },
   ] });
+  if (withAutomation) {
+    mkdirSync(join(run, 'automation'));
+    text('automation/cart.spec.ts', [
+      "import { test } from '@playwright/test';",
+      "test('TC-01 Add', async ({ page }) => { await page.goto('https://practicesoftwaretesting.com/cart'); });",
+      "test('TC-02 Remove', async () => {});",
+    ].join('\n'));
+    json('automation-results.json', {
+      ranAt: '2026-01-01T10:10:00Z',
+      playwrightVersion: '1.65.1',
+      exitCode: 1,
+      tests: [
+        { title: 'TC-01 Add', caseId: 'TC-01', status: 'passed', durationMs: 5, error: null },
+        { title: 'TC-02 Remove', caseId: 'TC-02', status: 'failed', durationMs: 7, error: 'Synthetic failure' },
+      ],
+    });
+  }
   text('06-defects.md', '## Defects\n## Blocked cases\n');
   text('07-report.md', '## Run\n## Result summary\n## Coverage\n## Test results\nTC-01 PASS, TC-02 FAIL\n## Defects\nDEF-01\n## Not approved or not run\n## Limits of this run\n');
   const log = [
