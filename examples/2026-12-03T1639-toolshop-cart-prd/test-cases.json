@@ -1,0 +1,144 @@
+{
+  "prd": "prd/toolshop-cart-prd.md",
+  "cases": [
+    {
+      "id": "TC-01",
+      "title": "Add two products with quantities 3 and 2; counter shows total units",
+      "requirements": ["REQ-01"],
+      "acceptanceCriteria": ["AC-01", "AC-02", "AC-03"],
+      "handoverGaps": ["HG-01"],
+      "testArea": "TA-01",
+      "technique": "state",
+      "priority": "high",
+      "preconditions": "Fresh guest session, empty cart, home page open. Not run between hh:57 and hh:05 UTC.",
+      "steps": [
+        "Open the product page of 'Combination Pliers'.",
+        "Set the quantity to 3 and click 'Add to cart'. Read the confirmation message and the cart counter in the navigation bar.",
+        "Go back to the home page and open the product page of 'Claw Hammer'.",
+        "Set the quantity to 2 and click 'Add to cart'. Read the confirmation message and the cart counter."
+      ],
+      "expected": "A quantity can be selected and the product added (AC-01). A confirmation message appears after each add (AC-02). The counter shows 3 after the first add and 5 after the second: the sum of quantities, not the number of distinct products (2) (AC-03, assumes Q-03)."
+    },
+    {
+      "id": "TC-02",
+      "title": "Cart lists each product with unit price, quantity, line total and correct arithmetic and format",
+      "requirements": ["REQ-02", "REQ-07"],
+      "acceptanceCriteria": ["AC-04", "AC-05", "AC-06", "AC-16"],
+      "handoverGaps": [],
+      "testArea": "TA-02",
+      "technique": "positive",
+      "priority": "high",
+      "preconditions": "Cart holds 'Combination Pliers' x3 and 'Claw Hammer' x2 (from TC-01).",
+      "steps": [
+        "Open the cart page.",
+        "For each row, read the product name, unit price, quantity and line total.",
+        "Calculate unit price x quantity for each row and compare it with the line total.",
+        "Add the line totals and compare the sum with the cart total.",
+        "Check the currency symbol and number of decimals of every line total and the cart total."
+      ],
+      "expected": "Both products are listed, each with unit price, quantity and line total (AC-04). Each line total equals unit price x quantity (AC-05). The cart total equals the sum of line totals (AC-06). All totals are shown in US dollars with exactly two decimals, rounded from the displayed prices (AC-16, assumes Q-08)."
+    },
+    {
+      "id": "TC-03",
+      "title": "Change quantity in the cart to 1, 50 and 99; totals update",
+      "requirements": ["REQ-03"],
+      "acceptanceCriteria": ["AC-07", "AC-08", "AC-09"],
+      "handoverGaps": [],
+      "testArea": "TA-03",
+      "technique": "boundary",
+      "priority": "high",
+      "preconditions": "Cart holds 'Combination Pliers' x3 and 'Claw Hammer' x2.",
+      "steps": [
+        "On the cart page set the quantity of 'Combination Pliers' to 99 and confirm the change. Read its quantity, line total and the cart total.",
+        "Set the quantity of 'Combination Pliers' to 1. Read the same values.",
+        "Set the quantity of 'Combination Pliers' to 50. Read the same values."
+      ],
+      "expected": "Quantities 1, 50 and 99 are all accepted and shown (AC-07). After each change the line total equals unit price x new quantity (AC-08) and the cart total equals the sum of line totals including the 'Claw Hammer' line (AC-09)."
+    },
+    {
+      "id": "TC-04",
+      "title": "Out-of-range quantities 0 and 100 never leave an invalid quantity in the cart",
+      "requirements": ["REQ-04"],
+      "acceptanceCriteria": ["AC-10"],
+      "handoverGaps": ["HG-04"],
+      "testArea": "TA-03",
+      "technique": "negative",
+      "priority": "high",
+      "preconditions": "Cart holds 'Combination Pliers' x5.",
+      "steps": [
+        "On the cart page enter 100 as the quantity of 'Combination Pliers' and confirm. Record any message and the resulting quantity, line total and cart total.",
+        "Enter 0 as the quantity and confirm. Record the same.",
+        "Reload the cart page and read the quantity again."
+      ],
+      "expected": "The line never shows more than 99 units and never keeps a quantity outside 1 to 99, including after reload; totals stay consistent with the shown quantity. What the shopper sees (message, correction, rejection) is not asserted because it is an open point (assumes Q-01, Q-07); the observed behaviour, including whether it is a silent reset to the last valid value, is recorded."
+    },
+    {
+      "id": "TC-05",
+      "title": "Add the same product twice (60 + 60) from the product page; line is capped at 99",
+      "requirements": ["REQ-04"],
+      "acceptanceCriteria": ["AC-11"],
+      "handoverGaps": ["HG-02"],
+      "testArea": "TA-03",
+      "technique": "boundary",
+      "priority": "high",
+      "preconditions": "Fresh guest session, empty cart.",
+      "steps": [
+        "Open the product page of 'Combination Pliers', set the quantity to 60 and click 'Add to cart'.",
+        "On the same product page set the quantity to 60 again and click 'Add to cart'.",
+        "Read the cart counter, then open the cart page and read the quantity of the 'Combination Pliers' line and its line total."
+      ],
+      "expected": "The 'Combination Pliers' line never shows more than 99 units (not 120), however the units were added (AC-11, assumes Q-04). The line total and counter are consistent with the displayed quantity. Any stock message is noted without judging it (assumes Q-02)."
+    },
+    {
+      "id": "TC-06",
+      "title": "Remove a product; row disappears and total updates without reload",
+      "requirements": ["REQ-05"],
+      "acceptanceCriteria": ["AC-12", "AC-13", "AC-14"],
+      "handoverGaps": ["HG-03"],
+      "testArea": "TA-04",
+      "technique": "state",
+      "priority": "high",
+      "preconditions": "Cart holds 'Combination Pliers' x3 and 'Claw Hammer' x2. Cart page open; note the cart total.",
+      "steps": [
+        "Click the remove control of the 'Claw Hammer' row.",
+        "Without reloading or navigating, read the rows in the cart and the cart total.",
+        "Reload the cart page and read the cart total again."
+      ],
+      "expected": "The shopper can remove the product (AC-12). The 'Claw Hammer' row disappears (AC-13). Immediately, without reload, the cart total equals the line total of the remaining 'Combination Pliers' row (AC-14, assumes Q-05). A stale total that only updates after reload is a deviation from the PRD."
+    },
+    {
+      "id": "TC-07",
+      "title": "Every interactive control on the cart page has an accessible name",
+      "requirements": ["REQ-06"],
+      "acceptanceCriteria": ["AC-15"],
+      "handoverGaps": ["HG-06"],
+      "testArea": "TA-05",
+      "technique": "accessibility",
+      "priority": "medium",
+      "preconditions": "Cart holds 'Combination Pliers' x3 and 'Claw Hammer' x2; cart page open.",
+      "steps": [
+        "Read the accessibility snapshot of the cart page.",
+        "List every interactive control in the cart content (quantity fields, remove buttons, links, proceed buttons) and the navigation cart link.",
+        "Check each one for a non-empty accessible name and a sensible role."
+      ],
+      "expected": "Every interactive control in the cart content and the navigation cart link has a non-empty accessible name (AC-15, assumes Q-09). Each unnamed control is a deviation, since the handover does not address this."
+    },
+    {
+      "id": "TC-08",
+      "title": "Cart survives navigation and reload in the session; record behaviour for a new session",
+      "requirements": ["REQ-08"],
+      "acceptanceCriteria": ["AC-17", "AC-18"],
+      "handoverGaps": ["HG-05"],
+      "testArea": "TA-05",
+      "technique": "state",
+      "priority": "medium",
+      "preconditions": "Cart holds 'Combination Pliers' x3 and 'Claw Hammer' x2.",
+      "steps": [
+        "Navigate to the home page, then to another product page, then back to the cart page. Read the cart.",
+        "Reload the cart page and read the cart and the counter.",
+        "Start a new clean browser session (new context, no stored data from the old one) and open the cart page. Record the cart contents and counter."
+      ],
+      "expected": "Contents and counter are unchanged after navigation and reload (AC-17). A new session starts with an empty cart (AC-18, partly observable, assumes Q-06); a cart that returns in a new session, consistent with 7-day storage, is a deviation from the PRD, and what happens after closing the browser is recorded as an observation."
+    }
+  ]
+}

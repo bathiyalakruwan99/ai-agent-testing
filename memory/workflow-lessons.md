@@ -14,3 +14,10 @@ the mean). Results are reported per run and the evaluator's repeatability dimens
 hiding it.
 Source: local plan runs 2026-12-01 13:53, 13:57, 14:01 UTC (`01-requirements.json`); seeded 2026-12-03 during
 repository setup; repeated.
+
+
+### 06-defects.md needs a literal 'Defects' section heading
+
+The defect-analyst produced a title line and one heading per defect, but no section named Defects, so the evaluator's instruction-following dimension failed. Use the exact required section names from the skill, not equivalent headings.
+
+Source: run 2026-12-03T1639-toolshop-cart-prd, evaluation.json; accepted by Bathiya Lakruwan on 2026-12-03; observed-once

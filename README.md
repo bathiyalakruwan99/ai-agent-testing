@@ -92,7 +92,7 @@ whether it was seen once or repeatedly.
 
 ```powershell
 npm ci            # installs @playwright/test (no browser needed for the tests)
-npm test          # 86 offline tests: hooks, run validator, automation runner, 13-dimension evaluator (synthetic fixtures)
+npm test          # 88 offline tests: hooks, run validator, automation runner, 13-dimension evaluator (synthetic fixtures)
 npm run check     # structure check: agent/skill front matter, JSON, links
 ```
 Node 22 or newer. The synthetic fixtures prove the checks work; they are not measurements of any model.
@@ -113,8 +113,23 @@ npm run cross-review                                # 6. optional: Codex CLI and
 
 ## Recorded results
 
-Live runs will be exported to `examples/` with their date, models and transcripts. Not yet added: the first approved
-execution run is pending. The earlier plan-only runs (2026-12-01) were kept locally; what they taught is in
+**[examples/2026-12-03T1639-toolshop-cart-prd](examples/2026-12-03T1639-toolshop-cart-prd/)**: the first approved
+end-to-end run, with transcripts, raw browser log, screenshots, the generated spec and every stage's output.
+Read [RUN-NOTES.md](examples/2026-12-03T1639-toolshop-cart-prd/RUN-NOTES.md) first. One run is one sample.
+
+| | Result |
+|---|---|
+| Plan | 8 requirements, 18 acceptance criteria, 9 clarification questions, 6 developer-handover gaps (exactly the ones planted in the fictional handover), 8 test cases |
+| Independent review (Opus) | needs-changes; high finding: TC-08 could never fail |
+| Human approval | TC-01..TC-07 approved, **TC-08 excluded** because of that finding |
+| Execution | 4 PASS, 3 FAIL by the browser agent; automated spec 5 passed, 2 failed |
+| Defects | 2 candidates seen manually and automated (99-unit limit on repeated add; remove buttons without accessible names), 1 unconfirmed (manual and automated disagree) |
+| Validator | first C5/C6 FAIL, traced to **two bugs in this repository's own tooling**, fixed with regression tests; then 11 of 11 PASS. The before-fix result is kept |
+| Evaluation | 7 PASS, 2 WARN, **2 FAIL** (a missing report section; agents reading outside their inputs), 2 not measured |
+| Memory | 3 proposals; the person accepted 1 and rejected 2 whose root cause was wrong |
+| Cross-review | Codex and Gemini both reviewed the cases and spec (needs-changes, 14 and 9 findings) |
+
+The earlier plan-only runs (2026-12-01) were kept locally; what they taught is in
 [memory/workflow-lessons.md](memory/workflow-lessons.md).
 
 ## Limits

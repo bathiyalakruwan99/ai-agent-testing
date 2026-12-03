@@ -255,3 +255,17 @@ test('check-plan prints handover gap counts only when a handover is recorded', (
     }
   }
 });
+
+test('C5 matches a quote containing double quotes against the JSON-encoded tool log', () => {
+  const fixture = buildRun();
+  // A snapshot line as Playwright MCP returns it; the hook stores the reply JSON-encoded (\" in the file).
+  writeFileSync(join(fixture.run, 'tool-log.jsonl'), JSON.stringify({
+    at: '2026-01-01T10:05:00Z', tool: 'mcp__playwright__browser_snapshot', input: {},
+    response: 'Product added to shopping cart. Total $10.00\n- cell "$1,400.85" [ref=f3e263]',
+  }));
+  fixture.json('results.json', { cases: [
+    { id: 'TC-01', status: 'PASS', evidence: [{ type: 'observed-text', text: 'cell "$1,400.85"' }] },
+    { id: 'TC-02', status: 'FAIL', evidence: [{ type: 'screenshot', file: 'evidence/TC-02.png' }] },
+  ] });
+  assert.deepEqual(problemsOf(fixture, 'C5'), []);
+});

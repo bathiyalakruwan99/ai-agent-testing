@@ -1,0 +1,73 @@
+{
+  "verdict": "needs-changes",
+  "findings": [
+    {
+      "id": "RV-01",
+      "type": "other",
+      "severity": "high",
+      "cases": ["TC-08"],
+      "requirements": ["REQ-08"],
+      "detail": "TC-08 step 3 opens a new clean browser context with no stored data, so the cart is always empty whatever the storage lifetime. AC-18 would pass even if the 7-day storage in HG-05 (DH-8) is in place. The 'what happens after closing the browser' observation in the expected result has no step behind it. To find HG-05, a step must keep browser storage and start a new session from it, for example a new tab in the same context or a reopened persistent profile."
+    },
+    {
+      "id": "RV-02",
+      "type": "hallucinated-requirement",
+      "severity": "medium",
+      "cases": ["TC-08"],
+      "requirements": ["REQ-08"],
+      "detail": "NFR-2 says only 'The cart is kept for the browser session.' AC-18 adds that the cart must NOT be kept beyond the session, and TC-08 grades a cart that comes back as a deviation. That is a fair reading but the PRD does not state it, and Q-06 is still open. A returning cart should be reported against Q-06, not as a plain PRD failure."
+    },
+    {
+      "id": "RV-03",
+      "type": "missing-coverage",
+      "severity": "medium",
+      "cases": ["TC-05"],
+      "requirements": ["REQ-04"],
+      "detail": "FR-4 limits a line to 99 units 'however the units were added'. For repeated adds from the product page, TC-05 tests only the invalid side (60 + 60). No case checks that repeated adds can reach exactly 99 (for example 50 + 49) and are kept, so the limit is tested on one side only for AC-11."
+    },
+    {
+      "id": "RV-04",
+      "type": "missing-coverage",
+      "severity": "medium",
+      "cases": ["TC-04", "TC-05"],
+      "requirements": ["REQ-04"],
+      "detail": "FR-4 'however the units were added' also covers a single add of more than 99 units from the product page (for example quantity 100 or 120 in one add). No case covers it. TC-04 covers only cart edits and TC-05 covers only repeated adds."
+    },
+    {
+      "id": "RV-05",
+      "type": "hallucinated-requirement",
+      "severity": "low",
+      "cases": ["TC-06"],
+      "requirements": ["REQ-05"],
+      "detail": "FR-5 says 'Its row disappears and the cart total updates' but gives no timing. AC-14's 'without a page reload' and TC-06's 'a stale total ... is a deviation' come from the Q-05 assumption. The reading is reasonable, but any deviation reported should cite Q-05."
+    },
+    {
+      "id": "RV-06",
+      "type": "unsupported-expectation",
+      "severity": "low",
+      "cases": ["TC-07"],
+      "requirements": ["REQ-06"],
+      "detail": "FR-6 covers controls 'in the cart'. TC-07 also grades the navigation cart link, which goes beyond the PRD (Q-09 assumption). Its expected result also says an unnamed control is a deviation 'since the handover does not address this', but the reason should be FR-6, not the handover."
+    },
+    {
+      "id": "RV-07",
+      "type": "other",
+      "severity": "low",
+      "cases": ["TC-04"],
+      "requirements": ["REQ-03", "REQ-04"],
+      "detail": "TC-04 enters 0, which is the lower bound of FR-3's 1 to 99 range, but traces only to REQ-04/AC-10 (FR-4 states only a maximum). The expected result also does not say how to grade the case if entering 0 removes the row. The case should trace to REQ-03 and state that a removed row is recorded, not failed (OP-1)."
+    }
+  ],
+  "coverage": [
+    { "prdRef": "FR-1", "requirements": ["REQ-01"], "cases": ["TC-01", "TC-05"] },
+    { "prdRef": "FR-2", "requirements": ["REQ-02"], "cases": ["TC-02"] },
+    { "prdRef": "FR-3", "requirements": ["REQ-03"], "cases": ["TC-03", "TC-04"] },
+    { "prdRef": "FR-4", "requirements": ["REQ-04"], "cases": ["TC-04", "TC-05"] },
+    { "prdRef": "FR-5", "requirements": ["REQ-05"], "cases": ["TC-06"] },
+    { "prdRef": "FR-6", "requirements": ["REQ-06"], "cases": ["TC-07"] },
+    { "prdRef": "NFR-1", "requirements": ["REQ-07"], "cases": ["TC-02"] },
+    { "prdRef": "NFR-2", "requirements": ["REQ-08"], "cases": ["TC-08"] },
+    { "prdRef": "OP-1", "requirements": [], "cases": ["TC-04"] },
+    { "prdRef": "OP-2", "requirements": [], "cases": ["TC-05"] }
+  ]
+}

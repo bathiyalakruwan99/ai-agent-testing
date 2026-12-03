@@ -111,3 +111,15 @@ test('agents can not write into transcripts/ (operator evidence)', () => {
   assert.equal(decide({ tool_name: 'Write', tool_input: { file_path: join(runDir, 'transcripts', 'plan.jsonl') } }, dir).allowed, false);
   assert.equal(decide({ tool_name: 'Bash', tool_input: { command: 'cat x > transcripts/plan.jsonl' } }, dir).allowed, false);
 });
+
+test('a screenshot must be saved inside the active run evidence folder', () => {
+  const approval = { decision: 'approved', approvedAt: '2026-01-01T10:00:00Z', approvedCases: ['TC-01'] };
+  const { dir } = project({ approval });
+  const shot = (filename) => decide({ tool_name: 'mcp__playwright__browser_take_screenshot', tool_input: { filename } }, dir);
+  assert.equal(shot('qa-output/runs/R1/evidence/TC-01-added.png').allowed, true);
+  // The path the agent used in run 2026-12-03T1639: resolved from the repository root it lands outside qa-output.
+  const wrong = shot('runs/R1/evidence/TC-01-added.png');
+  assert.equal(wrong.allowed, false);
+  assert.match(wrong.reason, /qa-output\/runs\/R1\/evidence/);
+  assert.equal(shot('qa-output/runs/R1/evidence/../../R2/x.png').allowed, false);
+});

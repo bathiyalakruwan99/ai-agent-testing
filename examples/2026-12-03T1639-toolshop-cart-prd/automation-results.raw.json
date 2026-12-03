@@ -1,0 +1,611 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "<repo>\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "automation/playwright.config.mjs"
+    ],
+    "configFile": "<repo>\\automation\\playwright.config.mjs",
+    "rootDir": "<repo>/qa-output/runs/2026-12-03T1639-toolshop-cart-prd/automation",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<repo>/qa-output/runs/2026-12-03T1639-toolshop-cart-prd/automation/test-output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "<repo>/qa-output/runs/2026-12-03T1639-toolshop-cart-prd/automation",
+        "testIgnore": [
+          "**/test-output/**"
+        ],
+        "testMatch": [
+          "**/*.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation",
+        "snapshotDir": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation",
+        "testIgnore": "**/test-output/**",
+        "testMatch": "**/*.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "https://practicesoftwaretesting.com",
+          "testIdAttribute": "data-test",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "browserName": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation-results.raw.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "cart.spec.ts",
+      "file": "cart.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-01 Add two products with quantities 3 and 2; counter shows total units",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12416,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Open the product page of 'Combination Pliers'.",
+                      "duration": 7938
+                    },
+                    {
+                      "title": "Set the quantity to 3 and click 'Add to cart'. Read the confirmation message and the cart counter.",
+                      "duration": 1074
+                    },
+                    {
+                      "title": "Expected: confirmation message and counter 3 (AC-01, AC-02, AC-03)",
+                      "duration": 29
+                    },
+                    {
+                      "title": "Go back to the home page and open the product page of 'Claw Hammer'.",
+                      "duration": 2021
+                    },
+                    {
+                      "title": "Set the quantity to 2 and click 'Add to cart'. Read the confirmation message and the cart counter.",
+                      "duration": 963
+                    },
+                    {
+                      "title": "Expected: confirmation message and counter 5, the sum of quantities (AC-02, AC-03)",
+                      "duration": 28
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:12:26.459Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-12bf5f8e80ec91a34843",
+          "file": "cart.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "TC-02 Cart lists each product with unit price, quantity, line total and correct arithmetic and format",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13234,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Precondition: cart holds Combination Pliers x3 and Claw Hammer x2",
+                      "duration": 12866
+                    },
+                    {
+                      "title": "Open the cart page and read each row",
+                      "duration": 28
+                    },
+                    {
+                      "title": "Expected: each row has quantity and line total = unit price x quantity (AC-04, AC-05)",
+                      "duration": 166,
+                      "steps": [
+                        {
+                          "title": "Expected: cart total is the sum of line totals, US dollars, two decimals (AC-06, AC-16)",
+                          "duration": 15
+                        }
+                      ]
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:12:39.303Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-ae5f7ea4d6a67ee7484e",
+          "file": "cart.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "TC-03 Change quantity in the cart to 1, 50 and 99; totals update",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10206,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Precondition: cart holds Combination Pliers x3 and Claw Hammer x2",
+                      "duration": 7317
+                    },
+                    {
+                      "title": "Set the quantity of 'Combination Pliers' to 99 and confirm the change",
+                      "duration": 54
+                    },
+                    {
+                      "title": "Expected: quantity 99 shown, line total and cart total updated (AC-07, AC-08, AC-09)",
+                      "duration": 851
+                    },
+                    {
+                      "title": "Set the quantity of 'Combination Pliers' to 1 and confirm the change",
+                      "duration": 44
+                    },
+                    {
+                      "title": "Expected: quantity 1 shown, line total and cart total updated (AC-07, AC-08, AC-09)",
+                      "duration": 867
+                    },
+                    {
+                      "title": "Set the quantity of 'Combination Pliers' to 50 and confirm the change",
+                      "duration": 51
+                    },
+                    {
+                      "title": "Expected: quantity 50 shown, line total and cart total updated (AC-07, AC-08, AC-09)",
+                      "duration": 850
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:12:52.552Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-ddba6616edb2c15dde0c",
+          "file": "cart.spec.ts",
+          "line": 105,
+          "column": 1
+        },
+        {
+          "title": "TC-04 Out-of-range quantities 0 and 100 never leave an invalid quantity in the cart",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10600,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Precondition: cart holds Combination Pliers x5",
+                      "duration": 9193
+                    },
+                    {
+                      "title": "Enter 100 as the quantity of 'Combination Pliers' and confirm",
+                      "duration": 59
+                    },
+                    {
+                      "title": "Expected: quantity stays within 1 to 99 after entering 100 (AC-10)",
+                      "duration": 15
+                    },
+                    {
+                      "title": "Enter 0 as the quantity of 'Combination Pliers' and confirm",
+                      "duration": 42
+                    },
+                    {
+                      "title": "Expected: quantity stays within 1 to 99 after entering 0 (AC-10)",
+                      "duration": 12
+                    },
+                    {
+                      "title": "Reload the cart page and read the quantity again",
+                      "duration": 1085
+                    },
+                    {
+                      "title": "Expected: quantity within 1 to 99 after reload, totals consistent (AC-10)",
+                      "duration": 60
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:13:02.768Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-fe38841c6470142fc593",
+          "file": "cart.spec.ts",
+          "line": 125,
+          "column": 1
+        },
+        {
+          "title": "TC-05 Add the same product twice (60 + 60) from the product page; line is capped at 99",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 12136,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\nExpected pattern: \u001b[32m/^(?:[1-9]|[1-9]\\d)$/\u001b[39m\nReceived string:  \u001b[31m\"120\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('spinbutton', { name: 'Quantity for Combination Pliers' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\u001b[22m\n\u001b[2m    14 × locator resolved to <input min=\"1\" max=\"99\" type=\"number\" _ngcontent-ng-c2879330868=\"\" data-test=\"product-quantity\" id=\"quantity-01m8yeas6ntq8pbfnjex0ked2k\" class=\"form-control quantity ng-untouched ng-pristine ng-invalid\"/>\u001b[22m\n\u001b[2m       - unexpected value \"120\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\nExpected pattern: \u001b[32m/^(?:[1-9]|[1-9]\\d)$/\u001b[39m\nReceived string:  \u001b[31m\"120\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('spinbutton', { name: 'Quantity for Combination Pliers' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\u001b[22m\n\u001b[2m    14 × locator resolved to <input min=\"1\" max=\"99\" type=\"number\" _ngcontent-ng-c2879330868=\"\" data-test=\"product-quantity\" id=\"quantity-01m8yeas6ntq8pbfnjex0ked2k\" class=\"form-control quantity ng-untouched ng-pristine ng-invalid\"/>\u001b[22m\n\u001b[2m       - unexpected value \"120\"\u001b[22m\n\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:166:25\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:164:3",
+                    "location": {
+                      "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                      "column": 25,
+                      "line": 166
+                    },
+                    "snippet": " \u001b[90m 164 |\u001b[39m   \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'Expected: line never shows more than 99 units; line total and counter consistent (AC-11)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 165 |\u001b[39m     \u001b[36mconst\u001b[39m field \u001b[33m=\u001b[39m qtyField(page\u001b[33m,\u001b[39m \u001b[33mPLIERS\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 166 |\u001b[39m     \u001b[36mawait\u001b[39m expect(field)\u001b[33m.\u001b[39mtoHaveValue(\u001b[33mQTY_1_TO_99\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 167 |\u001b[39m     \u001b[36mconst\u001b[39m qty \u001b[33m=\u001b[39m \u001b[33mNumber\u001b[39m(\u001b[36mawait\u001b[39m field\u001b[33m.\u001b[39minputValue())\u001b[33m;\u001b[39m\n \u001b[90m 168 |\u001b[39m     \u001b[36mconst\u001b[39m line \u001b[33m=\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mround((\u001b[36mawait\u001b[39m unitPrice(page\u001b[33m,\u001b[39m \u001b[33mPLIERS\u001b[39m)) \u001b[33m*\u001b[39m qty \u001b[33m*\u001b[39m \u001b[35m100\u001b[39m) \u001b[33m/\u001b[39m \u001b[35m100\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 169 |\u001b[39m     \u001b[36mawait\u001b[39m expect(row(page\u001b[33m,\u001b[39m \u001b[33mPLIERS\u001b[39m)\u001b[33m.\u001b[39mgetByRole(\u001b[32m'cell'\u001b[39m)\u001b[33m.\u001b[39mnth(\u001b[35m3\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(money(line))\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                        "column": 25,
+                        "line": 166
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\nExpected pattern: \u001b[32m/^(?:[1-9]|[1-9]\\d)$/\u001b[39m\nReceived string:  \u001b[31m\"120\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('spinbutton', { name: 'Quantity for Combination Pliers' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\u001b[22m\n\u001b[2m    14 × locator resolved to <input min=\"1\" max=\"99\" type=\"number\" _ngcontent-ng-c2879330868=\"\" data-test=\"product-quantity\" id=\"quantity-01m8yeas6ntq8pbfnjex0ked2k\" class=\"form-control quantity ng-untouched ng-pristine ng-invalid\"/>\u001b[22m\n\u001b[2m       - unexpected value \"120\"\u001b[22m\n\n\n  164 |   await test.step('Expected: line never shows more than 99 units; line total and counter consistent (AC-11)', async () => {\n  165 |     const field = qtyField(page, PLIERS);\n> 166 |     await expect(field).toHaveValue(QTY_1_TO_99);\n      |                         ^\n  167 |     const qty = Number(await field.inputValue());\n  168 |     const line = Math.round((await unitPrice(page, PLIERS)) * qty * 100) / 100;\n  169 |     await expect(row(page, PLIERS).getByRole('cell').nth(3)).toHaveText(money(line));\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:166:25\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:164:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Open the product page of 'Combination Pliers', set the quantity to 60 and click 'Add to cart'.",
+                      "duration": 4638
+                    },
+                    {
+                      "title": "On the same product page set the quantity to 60 again and click 'Add to cart'.",
+                      "duration": 78
+                    },
+                    {
+                      "title": "Read the cart counter, then open the cart page",
+                      "duration": 1453
+                    },
+                    {
+                      "title": "Expected: line never shows more than 99 units; line total and counter consistent (AC-11)",
+                      "duration": 5016,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\nExpected pattern: \u001b[32m/^(?:[1-9]|[1-9]\\d)$/\u001b[39m\nReceived string:  \u001b[31m\"120\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('spinbutton', { name: 'Quantity for Combination Pliers' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\u001b[22m\n\u001b[2m    14 × locator resolved to <input min=\"1\" max=\"99\" type=\"number\" _ngcontent-ng-c2879330868=\"\" data-test=\"product-quantity\" id=\"quantity-01m8yeas6ntq8pbfnjex0ked2k\" class=\"form-control quantity ng-untouched ng-pristine ng-invalid\"/>\u001b[22m\n\u001b[2m       - unexpected value \"120\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\nExpected pattern: \u001b[32m/^(?:[1-9]|[1-9]\\d)$/\u001b[39m\nReceived string:  \u001b[31m\"120\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByRole('spinbutton', { name: 'Quantity for Combination Pliers' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('spinbutton', { name: 'Quantity for Combination Pliers' })\u001b[22m\n\u001b[2m    14 × locator resolved to <input min=\"1\" max=\"99\" type=\"number\" _ngcontent-ng-c2879330868=\"\" data-test=\"product-quantity\" id=\"quantity-01m8yeas6ntq8pbfnjex0ked2k\" class=\"form-control quantity ng-untouched ng-pristine ng-invalid\"/>\u001b[22m\n\u001b[2m       - unexpected value \"120\"\u001b[22m\n\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:166:25\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:164:3",
+                        "location": {
+                          "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                          "column": 25,
+                          "line": 166
+                        },
+                        "snippet": " \u001b[90m 164 |\u001b[39m   \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'Expected: line never shows more than 99 units; line total and counter consistent (AC-11)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 165 |\u001b[39m     \u001b[36mconst\u001b[39m field \u001b[33m=\u001b[39m qtyField(page\u001b[33m,\u001b[39m \u001b[33mPLIERS\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 166 |\u001b[39m     \u001b[36mawait\u001b[39m expect(field)\u001b[33m.\u001b[39mtoHaveValue(\u001b[33mQTY_1_TO_99\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 167 |\u001b[39m     \u001b[36mconst\u001b[39m qty \u001b[33m=\u001b[39m \u001b[33mNumber\u001b[39m(\u001b[36mawait\u001b[39m field\u001b[33m.\u001b[39minputValue())\u001b[33m;\u001b[39m\n \u001b[90m 168 |\u001b[39m     \u001b[36mconst\u001b[39m line \u001b[33m=\u001b[39m \u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mround((\u001b[36mawait\u001b[39m unitPrice(page\u001b[33m,\u001b[39m \u001b[33mPLIERS\u001b[39m)) \u001b[33m*\u001b[39m qty \u001b[33m*\u001b[39m \u001b[35m100\u001b[39m) \u001b[33m/\u001b[39m \u001b[35m100\u001b[39m\u001b[33m;\u001b[39m\n \u001b[90m 169 |\u001b[39m     \u001b[36mawait\u001b[39m expect(row(page\u001b[33m,\u001b[39m \u001b[33mPLIERS\u001b[39m)\u001b[33m.\u001b[39mgetByRole(\u001b[32m'cell'\u001b[39m)\u001b[33m.\u001b[39mnth(\u001b[35m3\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(money(line))\u001b[33m;\u001b[39m"
+                      }
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:13:13.383Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output\\cart-TC-05-Add-the-same-pr-78a35-t-page-line-is-capped-at-99-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output\\cart-TC-05-Add-the-same-pr-78a35-t-page-line-is-capped-at-99-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output\\cart-TC-05-Add-the-same-pr-78a35-t-page-line-is-capped-at-99-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                    "column": 25,
+                    "line": 166
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-9deccd3b88e2ecf81faa",
+          "file": "cart.spec.ts",
+          "line": 153,
+          "column": 1
+        },
+        {
+          "title": "TC-06 Remove a product; row disappears and total updates without reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9325,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Precondition: cart holds Combination Pliers x3 and Claw Hammer x2, cart page open",
+                      "duration": 7130
+                    },
+                    {
+                      "title": "Click the remove control of the 'Claw Hammer' row.",
+                      "duration": 59
+                    },
+                    {
+                      "title": "Expected: row disappears and total equals the remaining line total without reload (AC-12, AC-13, AC-14)",
+                      "duration": 878
+                    },
+                    {
+                      "title": "Reload the cart page and read the cart total again",
+                      "duration": 1056
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:13:26.706Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-5d046efb74e986d4c3ec",
+          "file": "cart.spec.ts",
+          "line": 174,
+          "column": 1
+        },
+        {
+          "title": "TC-07 Every interactive control on the cart page has an accessible name",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 12744,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\nExpected pattern: \u001b[32m/\\S/\u001b[39m\nReceived string:  \u001b[31m\"\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAccessibleName\" getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\u001b[22m\n\u001b[2m    14 × locator resolved to <a class=\"btn btn-danger\" _ngcontent-ng-c2879330868=\"\">…</a>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\nExpected pattern: \u001b[32m/\\S/\u001b[39m\nReceived string:  \u001b[31m\"\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAccessibleName\" getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\u001b[22m\n\u001b[2m    14 × locator resolved to <a class=\"btn btn-danger\" _ngcontent-ng-c2879330868=\"\">…</a>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:210:60\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:208:3",
+                    "location": {
+                      "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                      "column": 60,
+                      "line": 210
+                    },
+                    "snippet": " \u001b[90m 208 |\u001b[39m   \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'Expected: each remove control has a non-empty accessible name (AC-15)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 209 |\u001b[39m     \u001b[36mfor\u001b[39m (\u001b[36mconst\u001b[39m name \u001b[36mof\u001b[39m [\u001b[33mPLIERS\u001b[39m\u001b[33m,\u001b[39m \u001b[33mHAMMER\u001b[39m]) {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 210 |\u001b[39m       \u001b[36mawait\u001b[39m expect(row(page\u001b[33m,\u001b[39m name)\u001b[33m.\u001b[39mlocator(\u001b[32m'.btn-danger'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[35m/\\S/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 211 |\u001b[39m     }\n \u001b[90m 212 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 213 |\u001b[39m })\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                        "column": 60,
+                        "line": 210
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\nExpected pattern: \u001b[32m/\\S/\u001b[39m\nReceived string:  \u001b[31m\"\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAccessibleName\" getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\u001b[22m\n\u001b[2m    14 × locator resolved to <a class=\"btn btn-danger\" _ngcontent-ng-c2879330868=\"\">…</a>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n\n\n  208 |   await test.step('Expected: each remove control has a non-empty accessible name (AC-15)', async () => {\n  209 |     for (const name of [PLIERS, HAMMER]) {\n> 210 |       await expect(row(page, name).locator('.btn-danger')).toHaveAccessibleName(/\\S/);\n      |                                                            ^\n  211 |     }\n  212 |   });\n  213 | });\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:210:60\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:208:3"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "Precondition: cart holds Combination Pliers x3 and Claw Hammer x2, cart page open",
+                      "duration": 6400
+                    },
+                    {
+                      "title": "Expected: navigation cart link, quantity fields and proceed buttons are named (AC-15)",
+                      "duration": 71
+                    },
+                    {
+                      "title": "Expected: each remove control has a non-empty accessible name (AC-15)",
+                      "duration": 5019,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\nExpected pattern: \u001b[32m/\\S/\u001b[39m\nReceived string:  \u001b[31m\"\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAccessibleName\" getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\u001b[22m\n\u001b[2m    14 × locator resolved to <a class=\"btn btn-danger\" _ngcontent-ng-c2879330868=\"\">…</a>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\nExpected pattern: \u001b[32m/\\S/\u001b[39m\nReceived string:  \u001b[31m\"\"\u001b[39m\nTimeout: 5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAccessibleName\" getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row').filter({ has: getByRole('cell', { name: 'Combination Pliers', exact: true }) }).locator('.btn-danger')\u001b[22m\n\u001b[2m    14 × locator resolved to <a class=\"btn btn-danger\" _ngcontent-ng-c2879330868=\"\">…</a>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:210:60\n    at <repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts:208:3",
+                        "location": {
+                          "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                          "column": 60,
+                          "line": 210
+                        },
+                        "snippet": " \u001b[90m 208 |\u001b[39m   \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'Expected: each remove control has a non-empty accessible name (AC-15)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 209 |\u001b[39m     \u001b[36mfor\u001b[39m (\u001b[36mconst\u001b[39m name \u001b[36mof\u001b[39m [\u001b[33mPLIERS\u001b[39m\u001b[33m,\u001b[39m \u001b[33mHAMMER\u001b[39m]) {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 210 |\u001b[39m       \u001b[36mawait\u001b[39m expect(row(page\u001b[33m,\u001b[39m name)\u001b[33m.\u001b[39mlocator(\u001b[32m'.btn-danger'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[35m/\\S/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 211 |\u001b[39m     }\n \u001b[90m 212 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 213 |\u001b[39m })\u001b[33m;\u001b[39m"
+                      }
+                    }
+                  ],
+                  "startTime": "2026-12-03T17:13:36.139Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output\\cart-TC-07-Every-interacti-12328-page-has-an-accessible-name-chromium\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output\\cart-TC-07-Every-interacti-12328-page-has-an-accessible-name-chromium\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\test-output\\cart-TC-07-Every-interacti-12328-page-has-an-accessible-name-chromium\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<repo>\\qa-output\\runs\\2026-12-03T1639-toolshop-cart-prd\\automation\\cart.spec.ts",
+                    "column": 60,
+                    "line": 210
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1981448f0b79506fb670-309e701e53c50f11e180",
+          "file": "cart.spec.ts",
+          "line": 197,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T17:12:26.020Z",
+    "duration": 83879.54800000001,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

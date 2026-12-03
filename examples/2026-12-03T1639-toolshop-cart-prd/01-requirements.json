@@ -1,0 +1,222 @@
+{
+  "prd": "prd/toolshop-cart-prd.md",
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "prdRef": "FR-1",
+      "quote": "A confirmation message appears, and the cart counter in the navigation bar shows the total number of units in the cart.",
+      "acceptanceCriteria": [
+        { "id": "AC-01", "text": "On a product page the shopper can select a quantity and add the product to the cart.", "testable": "yes" },
+        { "id": "AC-02", "text": "After adding, a confirmation message appears.", "testable": "yes" },
+        { "id": "AC-03", "text": "After adding, the cart counter in the navigation bar shows the total number of units in the cart (sum of quantities, not the number of distinct products).", "testable": "yes" }
+      ]
+    },
+    {
+      "id": "REQ-02",
+      "prdRef": "FR-2",
+      "quote": "The cart page lists every product with its unit price, quantity and line total (unit price × quantity).",
+      "acceptanceCriteria": [
+        { "id": "AC-04", "text": "The cart page lists every product added, each with unit price, quantity and line total.", "testable": "yes" },
+        { "id": "AC-05", "text": "Each line total equals unit price × quantity.", "testable": "yes" },
+        { "id": "AC-06", "text": "The cart total equals the sum of the line totals.", "testable": "yes" }
+      ]
+    },
+    {
+      "id": "REQ-03",
+      "prdRef": "FR-3",
+      "quote": "In the cart, the shopper can change a product's quantity to any whole number from 1 to 99.",
+      "acceptanceCriteria": [
+        { "id": "AC-07", "text": "In the cart, the quantity of a product can be set to 1, to 99 and to a value in between.", "testable": "yes" },
+        { "id": "AC-08", "text": "After a quantity change the line total updates to unit price × new quantity.", "testable": "yes" },
+        { "id": "AC-09", "text": "After a quantity change the cart total updates to the sum of the line totals.", "testable": "yes" }
+      ]
+    },
+    {
+      "id": "REQ-04",
+      "prdRef": "FR-4",
+      "quote": "One product line can hold at most 99 units, however the units were added.",
+      "acceptanceCriteria": [
+        { "id": "AC-10", "text": "A product line never shows more than 99 units when the quantity is changed in the cart.", "testable": "yes" },
+        { "id": "AC-11", "text": "A product line never shows more than 99 units when the same product is added again from the product page (for example 60 + 60).", "testable": "yes" }
+      ]
+    },
+    {
+      "id": "REQ-05",
+      "prdRef": "FR-5",
+      "quote": "Its row disappears and the cart total updates.",
+      "acceptanceCriteria": [
+        { "id": "AC-12", "text": "The shopper can remove a product from the cart.", "testable": "yes" },
+        { "id": "AC-13", "text": "After removal the product's row disappears.", "testable": "yes" },
+        { "id": "AC-14", "text": "After removal the cart total updates to the sum of the remaining line totals, without a page reload.", "testable": "partly" }
+      ]
+    },
+    {
+      "id": "REQ-06",
+      "prdRef": "FR-6",
+      "quote": "Every interactive control in the cart has an accessible name (WCAG 2.2, 4.1.2 Name, Role, Value).",
+      "acceptanceCriteria": [
+        { "id": "AC-15", "text": "Every interactive control on the cart page (for example quantity fields and remove buttons) has a non-empty accessible name.", "testable": "yes" }
+      ]
+    },
+    {
+      "id": "REQ-07",
+      "prdRef": "NFR-1",
+      "quote": "Totals are shown in US dollars with two decimals.",
+      "acceptanceCriteria": [
+        { "id": "AC-16", "text": "Line totals and the cart total are shown in US dollars with exactly two decimals.", "testable": "yes" }
+      ]
+    },
+    {
+      "id": "REQ-08",
+      "prdRef": "NFR-2",
+      "quote": "The cart is kept for the browser session.",
+      "acceptanceCriteria": [
+        { "id": "AC-17", "text": "Cart contents remain when the shopper navigates between pages or reloads within the same browser session.", "testable": "yes" },
+        { "id": "AC-18", "text": "The cart is not kept beyond the browser session (a new session starts with an empty cart).", "testable": "partly" }
+      ]
+    }
+  ],
+  "clarifications": [
+    {
+      "id": "Q-01",
+      "about": "OP-1",
+      "question": "What should the shopper see when a quantity outside 1 to 99 is entered in the cart (message, correction, rejection)?",
+      "assumption": "Not asserted as pass/fail. Testing records what happens and checks only that the cart never keeps a quantity outside 1 to 99 and that totals stay consistent."
+    },
+    {
+      "id": "Q-02",
+      "about": "OP-2",
+      "question": "Which products have low stock and what limit applies to them, and does it interact with the 99-unit cap?",
+      "assumption": "Low-stock behaviour is out of scope; test with ordinary products and note any stock message without judging it."
+    },
+    {
+      "id": "Q-03",
+      "about": "FR-1",
+      "question": "Does the cart counter show total units or number of distinct products? The developer handover describes distinct products.",
+      "assumption": "The PRD wording applies: total units."
+    },
+    {
+      "id": "Q-04",
+      "about": "FR-4",
+      "question": "Is the 99-unit cap enforced when the same product is added again from the product page? The handover says it is not.",
+      "assumption": "The PRD wording applies: the cap holds however units were added."
+    },
+    {
+      "id": "Q-05",
+      "about": "FR-5",
+      "question": "Must the cart total update immediately on removal, or is refresh on next page load acceptable? The handover says next page load.",
+      "assumption": "The total must update at removal without reload; a stale total is a deviation."
+    },
+    {
+      "id": "Q-06",
+      "about": "NFR-2",
+      "question": "What exactly is a browser session (tab, window, until browser closes)? The handover keeps the cart for 7 days.",
+      "assumption": "The cart persists across navigation and reload in the same session; behaviour after closing the browser is recorded as an observation."
+    },
+    {
+      "id": "Q-07",
+      "about": "FR-3",
+      "question": "Is a quantity of 0, a negative number, a decimal or non-numeric text covered by FR-3 or OP-1? Is 100 the first rejected value?",
+      "assumption": "These are out-of-range inputs under OP-1; only the invariant (quantity stays within 1 to 99) is checked."
+    },
+    {
+      "id": "Q-08",
+      "about": "FR-2",
+      "question": "How are prices with fractional cents or rounding handled in line totals?",
+      "assumption": "Displayed totals must equal the arithmetic from the displayed unit price and quantity, rounded to two decimals."
+    },
+    {
+      "id": "Q-09",
+      "about": "FR-6",
+      "question": "Which controls count as interactive in the cart (quantity fields, remove, navigation, links)?",
+      "assumption": "All focusable controls inside the cart page content, plus the navigation cart link."
+    }
+  ],
+  "testAreas": [
+    {
+      "id": "TA-01",
+      "name": "Add to cart and cart counter",
+      "requirements": ["REQ-01"],
+      "risk": "high",
+      "reason": "Handover says the counter shows distinct products, which differs from the PRD's total units."
+    },
+    {
+      "id": "TA-02",
+      "name": "Cart contents and money format",
+      "requirements": ["REQ-02", "REQ-07"],
+      "risk": "medium",
+      "reason": "Arithmetic and formatting are checkable, and errors directly hurt goal G1."
+    },
+    {
+      "id": "TA-03",
+      "name": "Quantity change and 99-unit limit",
+      "requirements": ["REQ-03", "REQ-04"],
+      "risk": "high",
+      "reason": "Handover admits the cap is not enforced on repeated add; out-of-range behaviour is open (OP-1)."
+    },
+    {
+      "id": "TA-04",
+      "name": "Remove from cart",
+      "requirements": ["REQ-05"],
+      "risk": "high",
+      "reason": "Handover admits the total is stale until next page load."
+    },
+    {
+      "id": "TA-05",
+      "name": "Accessibility and cart persistence",
+      "requirements": ["REQ-06", "REQ-08"],
+      "risk": "medium",
+      "reason": "Handover is silent on accessibility and keeps the cart for 7 days instead of the browser session."
+    }
+  ],
+  "handoverGaps": [
+    {
+      "id": "HG-01",
+      "kind": "differs",
+      "prdRef": "FR-1",
+      "handoverRef": "DH-1",
+      "quote": "The navigation bar counter shows the number of different products in the cart; I designed it this way so shoppers can see how many distinct items they have at a glance.",
+      "note": "PRD counter shows total units; handover counter shows distinct products."
+    },
+    {
+      "id": "HG-02",
+      "kind": "differs",
+      "prdRef": "FR-4",
+      "handoverRef": "DH-4",
+      "quote": "Adding the same product again from the product page adds to the existing line without checking the 99-unit limit.",
+      "note": "PRD caps a line at 99 however units were added; handover skips the cap on repeated add."
+    },
+    {
+      "id": "HG-03",
+      "kind": "differs",
+      "prdRef": "FR-5",
+      "handoverRef": "DH-5",
+      "quote": "The cart total is refreshed on the next page load.",
+      "note": "PRD says the total updates on removal; handover updates it only on next page load."
+    },
+    {
+      "id": "HG-04",
+      "kind": "extra",
+      "prdRef": "OP-1",
+      "handoverRef": "DH-6",
+      "quote": "Entering a value outside 1 to 99 in the cart replaces it with the last valid value without showing a message.",
+      "note": "Handover decides an open point: silent reset to the last valid value."
+    },
+    {
+      "id": "HG-05",
+      "kind": "differs",
+      "prdRef": "NFR-2",
+      "handoverRef": "DH-8",
+      "quote": "The cart is kept in the browser for 7 days so guest shoppers keep their items if they return later.",
+      "note": "PRD keeps the cart for the browser session; handover keeps it for 7 days."
+    },
+    {
+      "id": "HG-06",
+      "kind": "missing",
+      "prdRef": "FR-6",
+      "handoverRef": null,
+      "quote": null,
+      "note": "The handover does not address accessible names for cart controls."
+    }
+  ]
+}

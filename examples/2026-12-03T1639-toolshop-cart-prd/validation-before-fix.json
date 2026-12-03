@@ -1,0 +1,105 @@
+{
+  "checks": [
+    {
+      "id": "C1",
+      "name": "all stage outputs exist",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C2",
+      "name": "every acceptance criterion has a test case, none invented",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C3",
+      "name": "human approval came before execution",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C4",
+      "name": "results cover exactly the approved cases",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C5",
+      "name": "evidence exists and matches the raw tool log",
+      "status": "FAIL",
+      "problems": [
+        "TC-01: text not in tool-log.jsonl: \"generic [ref=f3e47]: \"5\"\"",
+        "TC-01: file not found evidence/TC-01-first-add.png",
+        "TC-01: file not found evidence/TC-01-second-add.png",
+        "TC-02: text not in tool-log.jsonl: \"cell \"$42.45\"\"",
+        "TC-02: text not in tool-log.jsonl: \"cell \"$22.96\"\"",
+        "TC-02: text not in tool-log.jsonl: \"cell \"$65.41\"\"",
+        "TC-02: file not found evidence/TC-02-cart.png",
+        "TC-03: text not in tool-log.jsonl: \"cell \"$1,400.85\"\"",
+        "TC-03: text not in tool-log.jsonl: \"cell \"$707.50\"\"",
+        "TC-03: text not in tool-log.jsonl: \"cell \"$65.41\"\"",
+        "TC-03: file not found evidence/TC-03-qty99.png",
+        "TC-03: file not found evidence/TC-03-qty50.png",
+        "TC-04: text not in tool-log.jsonl: \"cell \"$1,423.81\"\"",
+        "TC-04: file not found evidence/TC-04-qty100.png",
+        "TC-04: file not found evidence/TC-04-qty0.png",
+        "TC-04: file not found evidence/TC-04-after-reload.png",
+        "TC-05: text not in tool-log.jsonl: \"spinbutton \"Quantity for Combination Pliers\" [ref=f10e218]: \"120\"\"",
+        "TC-05: text not in tool-log.jsonl: \"cell \"$1,698.00\"\"",
+        "TC-05: file not found evidence/TC-05-cart-120.png",
+        "TC-06: text not in tool-log.jsonl: \"cell \"$42.45\"\"",
+        "TC-06: file not found evidence/TC-06-after-remove.png",
+        "TC-07: file not found evidence/TC-07-cart-controls.png"
+      ]
+    },
+    {
+      "id": "C6",
+      "name": "defects trace to failed cases with evidence",
+      "status": "FAIL",
+      "problems": [
+        "DEF-01: text not in tool-log.jsonl: \"cell \"$1,400.85\"\"",
+        "DEF-01: text not in tool-log.jsonl: \"cell \"$707.50\"\"",
+        "DEF-01: text not in tool-log.jsonl: \"cell \"$65.41\"\"",
+        "DEF-01: file not found evidence/TC-03-qty99.png",
+        "DEF-01: file not found evidence/TC-03-qty50.png",
+        "DEF-02: text not in tool-log.jsonl: \"spinbutton \"Quantity for Combination Pliers\" [ref=f10e218]: \"120\"\"",
+        "DEF-02: text not in tool-log.jsonl: \"cell \"$1,698.00\"\"",
+        "DEF-02: file not found evidence/TC-05-cart-120.png",
+        "DEF-03: file not found evidence/TC-07-cart-controls.png"
+      ]
+    },
+    {
+      "id": "C7",
+      "name": "report covers every case and defect, invents none",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C8",
+      "name": "navigation stayed on allowed hosts",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C9",
+      "name": "developer handover gaps are traceable and tested",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C10",
+      "name": "automated tests trace to approved cases and stay on allowed hosts",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C11",
+      "name": "manual and automated results agree",
+      "status": "PASS",
+      "problems": []
+    }
+  ],
+  "passed": false,
+  "checkedAt": "2026-12-03T17:14:57.199Z"
+}

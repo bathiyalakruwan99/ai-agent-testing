@@ -1,0 +1,56 @@
+{
+  "ranAt": "2026-12-03T17:12:24.332Z",
+  "playwrightVersion": "1.65.1",
+  "exitCode": 1,
+  "tests": [
+    {
+      "title": "TC-01 Add two products with quantities 3 and 2; counter shows total units",
+      "caseId": "TC-01",
+      "status": "passed",
+      "durationMs": 12416,
+      "error": null
+    },
+    {
+      "title": "TC-02 Cart lists each product with unit price, quantity, line total and correct arithmetic and format",
+      "caseId": "TC-02",
+      "status": "passed",
+      "durationMs": 13234,
+      "error": null
+    },
+    {
+      "title": "TC-03 Change quantity in the cart to 1, 50 and 99; totals update",
+      "caseId": "TC-03",
+      "status": "passed",
+      "durationMs": 10206,
+      "error": null
+    },
+    {
+      "title": "TC-04 Out-of-range quantities 0 and 100 never leave an invalid quantity in the cart",
+      "caseId": "TC-04",
+      "status": "passed",
+      "durationMs": 10600,
+      "error": null
+    },
+    {
+      "title": "TC-05 Add the same product twice (60 + 60) from the product page; line is capped at 99",
+      "caseId": "TC-05",
+      "status": "failed",
+      "durationMs": 12136,
+      "error": "Error: expect(locator).toHaveValue(expected) failed"
+    },
+    {
+      "title": "TC-06 Remove a product; row disappears and total updates without reload",
+      "caseId": "TC-06",
+      "status": "passed",
+      "durationMs": 9325,
+      "error": null
+    },
+    {
+      "title": "TC-07 Every interactive control on the cart page has an accessible name",
+      "caseId": "TC-07",
+      "status": "failed",
+      "durationMs": 12744,
+      "error": "Error: expect(locator).toHaveAccessibleName(expected) failed"
+    }
+  ]
+}
