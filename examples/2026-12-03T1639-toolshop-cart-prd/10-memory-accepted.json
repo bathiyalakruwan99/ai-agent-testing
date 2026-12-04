@@ -2,7 +2,7 @@
   "decisions": [
     {
       "action": "accept",
-      "acceptedBy": "Bathiya Lakruwan",
+      "acceptedBy": "<run owner>",
       "acceptedAt": "2026-12-03T17:20:39.307Z",
       "accepted": [
         "MP-03"
@@ -12,7 +12,7 @@
     },
     {
       "action": "reject",
-      "acceptedBy": "Bathiya Lakruwan",
+      "acceptedBy": "<run owner>",
       "acceptedAt": "2026-12-03T17:20:40.778Z",
       "accepted": [],
       "refused": [

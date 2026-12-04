@@ -49,7 +49,7 @@ the validator compares the agents' claims with what the browser actually returne
 
 | Part | Where | What it does |
 |---|---|---|
-| Agents | `.claude/agents/*.md` | nine roles; each has its own model, tool list and inputs |
+| Agents | `.claude/agents/*.md` | fifteen roles; each has its own model, tool list and inputs |
 | Skills | `.claude/skills/*/SKILL.md` | reusable procedures and output formats (requirement analysis, test-case generation, coverage review, smoke testing, evidence collection, test automation, defect reporting, agent evaluation, memory curation) and the `qa-workflow` orchestrator |
 | Hooks | `.claude/hooks/guard.mjs`, `tool-log.mjs` | block writes outside the run folder, any agent attempt at approval, browser use before approval, other hosts; record every raw browser reply |
 | Workflow | `config/workflow.json` | stages, what each reads and writes, required sections |
@@ -58,6 +58,38 @@ the validator compares the agents' claims with what the browser actually returne
 Models: analysis, design and execution on Sonnet; the independent reviewer and the evaluator on Opus (a different
 model from the authors); report formatting on Haiku; validation and scoring are scripts. See
 [docs/model-delegation.md](docs/model-delegation.md) and [docs/context-engineering.md](docs/context-engineering.md).
+
+## Feature matrix
+
+The automated check column names checks of behaviour or outputs. The repository structure check also covers all
+agent definitions. A dash in “Run live” means the [run metadata](examples/2026-12-03T1639-toolshop-cart-prd/run.json)
+and [run notes](examples/2026-12-03T1639-toolshop-cart-prd/RUN-NOTES.md) do not establish a recorded invocation.
+
+| Feature | Defined | Has automated check | Run live |
+|---|---|---|---|
+| requirement-analyst | Yes | Yes (C1, C9) | 2026-12-03T1639 |
+| test-designer | Yes | Yes (C2, C9) | 2026-12-03T1639 |
+| test-reviewer | Yes | Yes (C1 checks review output exists) | 2026-12-03T1639 |
+| smoke-tester | Yes | Yes (C3–C5, C8) | 2026-12-03T1639 |
+| automation-engineer | Yes | Yes (C10) | 2026-12-03T1639 |
+| defect-analyst | Yes | Yes (C6, C11) | 2026-12-03T1639 |
+| qa-reporter | Yes | Yes (C7) | 2026-12-03T1639 |
+| agent-evaluator | Yes | No dedicated output check | 2026-12-03T1639 |
+| memory-curator | Yes | Yes (memory proposal evidence checks) | 2026-12-03T1639 |
+| figma-reviewer | Yes | No | — |
+| manual-tester | Yes | No | — |
+| api-tester | Yes | No | — |
+| evidence-collector | Yes | No | — |
+| regression-tester | Yes | No | — |
+| release-reporter | Yes | No | — |
+| Plan phase | Yes | Yes (plan structure and coverage checks) | 2026-12-03T1639 |
+| Execute phase | Yes | Yes (approval, evidence and result checks) | 2026-12-03T1639 |
+| Memory governance | Yes | Yes (acceptance and guard tests) | 2026-12-03T1639 |
+| Cross-model review | Yes | Yes (cross-review tests with fake runners) | 2026-12-03T1639 |
+| Plan checker (`npm run check-plan`) | Yes | Yes (offline plan checker test) | — |
+| Run validator (`npm run validate`) | Yes | Yes (C1–C11 fixture tests) | 2026-12-03T1639 |
+| Scripted evaluator (`npm run evaluate`) | Yes | Yes (evaluator fixture tests) | 2026-12-03T1639 |
+| Repository structure checker (`npm run check`) | Yes | Yes (runs in offline CI) | — |
 
 ## Run checks (`npm run validate`)
 | Check | Catches |

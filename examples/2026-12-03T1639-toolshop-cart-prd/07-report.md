@@ -3,7 +3,7 @@
 - Run id: 2026-12-03T1639-toolshop-cart-prd
 - PRD: prd/toolshop-cart-prd.md
 - Date: 2026-12-03 (run started 2026-12-03T16:39:33.512Z)
-- Approved by: Bathiya Lakruwan, at 2026-12-03T16:43:45.442Z (decision: approved)
+- Approved by: <run owner>, at 2026-12-03T16:43:45.442Z (decision: approved)
 - Review verdict the approver saw: needs-changes
 
 ## Result summary
