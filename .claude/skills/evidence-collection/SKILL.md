@@ -12,8 +12,10 @@ description: What counts as evidence in a browser test run, how to name and save
    for example a confirmation message or a price such as `$12.34`. Copy it character for character. A PostToolUse hook
    saves every raw tool reply to `tool-log.jsonl`, and the validator checks that each quote appears there.
 2. **Screenshot** — `browser_take_screenshot` at the step that proves the expected result (or the failure).
-   The MCP server saves files under `qa-output/`, so pass the filename **relative to `qa-output/`**:
-   `runs/<run id>/evidence/<case id>-<short-step>.png`, e.g. `runs/<run id>/evidence/TC-03-after-change.png`.
+   Pass the filename **relative to the repository root**, inside the run's evidence folder:
+   `qa-output/runs/<run id>/evidence/<case id>-<short-step>.png`, e.g.
+   `qa-output/runs/<run id>/evidence/TC-03-after-change.png`. (The MCP server resolves the name from the working
+   directory; a hook blocks any other location.)
    In `results.json` refer to it relative to the run folder: `evidence/TC-03-after-change.png`.
 
 Take at least one screenshot per executed case, and quote the text that decides the status.

@@ -1,0 +1,71 @@
+{
+  "defects": [
+    {
+      "id": "DEF-01",
+      "title": "Cart total not recalculated after quantity change in the cart (stays $65.41)",
+      "case": "TC-03",
+      "acceptanceCriterion": "AC-09",
+      "classification": "product",
+      "severity": "high",
+      "timesSeen": 1,
+      "steps": [
+        "Seed cart with Combination Pliers x3 and Claw Hammer x2 (cart total $65.41).",
+        "On the cart page set the Combination Pliers quantity to 99 and confirm with Tab.",
+        "Read quantity, line total and cart total; repeat for 1 and 50."
+      ],
+      "expected": "After each change the cart total equals the sum of the line totals (AC-09, FR-3), including the Claw Hammer line.",
+      "actual": "Quantities 99, 1 and 50 were accepted and line totals were correct ($1,400.85 and $707.50 seen), but the cart total stayed at $65.41 after every change, also after a 2 second wait. After a later reload the total showed $1,423.81.",
+      "automationNote": "The automated TC-03 passed. Its assertions on cart-total are auto-retrying and may wait longer than the manual single read, so the total may have refreshed late; the evidence does not prove this. Manual read: stale total after a 2 s wait.",
+      "evidence": [
+        { "type": "observed-text", "text": "cell \"$1,400.85\"" },
+        { "type": "observed-text", "text": "cell \"$707.50\"" },
+        { "type": "observed-text", "text": "cell \"$65.41\"" },
+        { "type": "screenshot", "file": "evidence/TC-03-qty99.png" },
+        { "type": "screenshot", "file": "evidence/TC-03-qty50.png" }
+      ]
+    },
+    {
+      "id": "DEF-02",
+      "title": "99-unit cap not enforced when the same product is added again from the product page (60 + 60 = 120)",
+      "case": "TC-05",
+      "acceptanceCriterion": "AC-11",
+      "classification": "product",
+      "severity": "high",
+      "timesSeen": 1,
+      "steps": [
+        "With an empty cart open the Combination Pliers product page.",
+        "Set quantity 60 and click Add to cart.",
+        "Set quantity 60 again and click Add to cart.",
+        "Read the counter and open the cart page."
+      ],
+      "expected": "A product line never shows more than 99 units however units were added (AC-11, FR-4).",
+      "actual": "Counter showed 120 and the cart line showed quantity 120 with line total $1,698.00; only 'Product added to shopping cart.' appeared. Matches the developer note DH-4 (HG-02: no 99-unit check on repeated add), not the PRD. Still a product deviation from FR-4 / AC-11. Automated run also failed on toHaveValue.",
+      "evidence": [
+        { "type": "observed-text", "text": "spinbutton \"Quantity for Combination Pliers\" [ref=f10e218]: \"120\"" },
+        { "type": "observed-text", "text": "cell \"$1,698.00\"" },
+        { "type": "screenshot", "file": "evidence/TC-05-cart-120.png" }
+      ]
+    },
+    {
+      "id": "DEF-03",
+      "title": "Cart remove controls have no accessible name or role",
+      "case": "TC-07",
+      "acceptanceCriterion": "AC-15",
+      "classification": "product",
+      "severity": "medium",
+      "timesSeen": 1,
+      "steps": [
+        "Seed cart with Combination Pliers x3 and Claw Hammer x2 and open the cart page.",
+        "Read the accessibility snapshot.",
+        "Check each interactive control for a name and role."
+      ],
+      "expected": "Every interactive control on the cart page has a non-empty accessible name (AC-15, FR-6, WCAG 4.1.2).",
+      "actual": "Quantity fields, Continue Shopping, Proceed to checkout and the nav cart link are named; the two remove controls are unnamed generic elements. The handover (HG-06) is silent on this, so no developer note explains it. Automated run also failed on toHaveAccessibleName. Blocks screen-reader users from removing items, so severity is at least medium.",
+      "evidence": [
+        { "type": "observed-text", "text": "generic [ref=f3e234] [cursor=pointer]" },
+        { "type": "observed-text", "text": "generic [ref=f3e247] [cursor=pointer]" },
+        { "type": "screenshot", "file": "evidence/TC-07-cart-controls.png" }
+      ]
+    }
+  ]
+}

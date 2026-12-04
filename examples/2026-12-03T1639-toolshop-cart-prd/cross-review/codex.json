@@ -1,0 +1,92 @@
+{
+  "reviewer": "codex",
+  "ranAt": "2026-12-03T17:21:00.436Z",
+  "status": "OK",
+  "verdict": "needs-changes",
+  "findings": [
+    {
+      "case": "TC-01",
+      "type": "missing-coverage",
+      "severity": "medium",
+      "text": "The test does not enforce the approved UTC exclusion window of hh:57 through hh:05. It can run when the case precondition is unmet."
+    },
+    {
+      "case": "TC-01",
+      "type": "unsupported-expectation",
+      "severity": "low",
+      "text": "AC-02 requires a confirmation after each add. The test hard-codes the wording 'Product added to shopping cart.', which the case does not specify."
+    },
+    {
+      "case": "TC-01",
+      "type": "weak-assertion",
+      "severity": "low",
+      "text": "The confirmation check accepts the first matching text anywhere on the page without establishing that it appeared after the current click. The counter check also uses a page-wide locator and does not verify that the counter is in the navigation bar."
+    },
+    {
+      "case": "TC-02",
+      "type": "unsupported-expectation",
+      "severity": "low",
+      "text": "The test requires a positive unit price and applies the dollar-sign and two-decimal format to unit-price cells. AC-16 applies that format to line totals and the cart total, and the case supplies no positive-price requirement."
+    },
+    {
+      "case": "TC-03",
+      "type": "weak-assertion",
+      "severity": "medium",
+      "text": "The expected cart total uses a calculated Claw Hammer subtotal based on two units. The test never checks that the displayed Claw Hammer row and subtotal remain correct after each change, so it can pass when the cart total differs from the sum of the displayed lines."
+    },
+    {
+      "case": "TC-04",
+      "type": "missing-coverage",
+      "severity": "medium",
+      "text": "The test checks totals only after reload. The case calls for checking the resulting line total and cart total after each invalid entry and recording any message or silent reset. Incorrect totals that reload repairs would pass."
+    },
+    {
+      "case": "TC-04",
+      "type": "unsupported-expectation",
+      "severity": "medium",
+      "text": "AC-10 specifies an upper limit of 99. The approved case marks handling of 0 as unresolved, but the test requires the row to remain present with a value from 1 through 99. It would fail if entering 0 removed the row, even though that outcome is unspecified."
+    },
+    {
+      "case": "TC-05",
+      "type": "weak-assertion",
+      "severity": "high",
+      "text": "The test never verifies that the first add put 60 units in the cart or that the second add reached a resolved outcome. The same visible confirmation can satisfy both clicks, and any final quantity from 1 through 99 passes if the counter and line total agree. The test can pass without exercising the 60 + 60 limit."
+    },
+    {
+      "case": "TC-05",
+      "type": "missing-coverage",
+      "severity": "medium",
+      "text": "The test checks the counter after opening the cart, although the approved steps read it on the product page after the second add. A stale counter that refreshes on navigation would pass."
+    },
+    {
+      "case": "TC-05",
+      "type": "unsupported-expectation",
+      "severity": "medium",
+      "text": "The shared add helper requires a success message after the second add. AC-11 requires only that the line stay at or below 99 units, and the case says to record any stock message without judging it. A valid rejection of the second add could fail the test."
+    },
+    {
+      "case": "TC-06",
+      "type": "weak-assertion",
+      "severity": "high",
+      "text": "The test does not detect a reload or navigation triggered by the remove click. Playwright can observe the updated row and total after an application-triggered reload, allowing a violation of AC-14 to pass."
+    },
+    {
+      "case": "TC-06",
+      "type": "weak-assertion",
+      "severity": "medium",
+      "text": "The test does not capture the starting total or compare the updated cart total with the displayed subtotal of the remaining row. A cart total already equal to the calculated Pliers subtotal before removal could pass without updating."
+    },
+    {
+      "case": "TC-07",
+      "type": "missing-coverage",
+      "severity": "high",
+      "text": "The test checks a fixed list of controls without inspecting the accessibility snapshot or inventorying the cart controls. Additional unnamed controls can pass unnoticed. The remove-control checks also omit the sensible-role check required by the approved steps."
+    },
+    {
+      "case": "TC-07",
+      "type": "unsupported-expectation",
+      "severity": "medium",
+      "text": "The named locators require specific wording for the quantity fields and action controls. AC-15 requires non-empty accessible names, so controls with different valid labels can fail."
+    }
+  ]
+}

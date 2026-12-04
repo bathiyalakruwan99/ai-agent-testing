@@ -42,8 +42,8 @@ Rules that made this safe:
 ## 3. In a recorded run (evidence)
 | Worker | Status |
 |---|---|
-| Claude models (per stage, section 1) | used in the plan-phase runs so far; the first approved end-to-end run is pending |
-| Codex CLI / Gemini (Antigravity CLI `agy`) as cross-reviewers (`npm run cross-review`) | integration checked on 2026-12-03 against a **synthetic** run (both returned valid reviews); not yet used on a recorded run |
+| Claude models (per stage, section 1) | used in the recorded run 2026-12-03T1639: Sonnet, Opus and Haiku, as listed in its transcripts |
+| Codex CLI / Gemini (Antigravity CLI `agy`) as cross-reviewers (`npm run cross-review`) | **used** on the recorded run 2026-12-03T1639 (both OK; see `examples/.../cross-review/`); first checked on a synthetic run the same day |
 
 This table is updated from the recorded run's files only. Anything not run says so.
 

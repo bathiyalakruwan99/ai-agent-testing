@@ -1,0 +1,72 @@
+{
+  "checks": [
+    {
+      "id": "C1",
+      "name": "all stage outputs exist",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C2",
+      "name": "every acceptance criterion has a test case, none invented",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C3",
+      "name": "human approval came before execution",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C4",
+      "name": "results cover exactly the approved cases",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C5",
+      "name": "evidence exists and matches the raw tool log",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C6",
+      "name": "defects trace to failed cases with evidence",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C7",
+      "name": "report covers every case and defect, invents none",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C8",
+      "name": "navigation stayed on allowed hosts",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C9",
+      "name": "developer handover gaps are traceable and tested",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C10",
+      "name": "automated tests trace to approved cases and stay on allowed hosts",
+      "status": "PASS",
+      "problems": []
+    },
+    {
+      "id": "C11",
+      "name": "manual and automated results agree",
+      "status": "PASS",
+      "problems": []
+    }
+  ],
+  "passed": true,
+  "checkedAt": "2026-12-03T17:19:02.009Z"
+}

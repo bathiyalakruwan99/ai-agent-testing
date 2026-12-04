@@ -15,6 +15,7 @@
     "memory": "node scripts/memory.mjs",
     "automation": "node scripts/run-automation.mjs",
     "cross-review": "node scripts/cross-review.mjs",
+    "export-run": "node scripts/export-run.mjs",
     "validate": "node scripts/validate-run.mjs",
     "evaluate": "node scripts/evaluate-agents.mjs",
     "check-plan": "node scripts/check-plan.mjs",

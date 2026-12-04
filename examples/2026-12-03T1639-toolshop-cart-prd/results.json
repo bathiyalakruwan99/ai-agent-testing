@@ -1,0 +1,88 @@
+{
+  "runId": "2026-12-03T1639-toolshop-cart-prd",
+  "executedAt": "2026-12-03T17:06:35Z",
+  "cases": [
+    {
+      "id": "TC-01",
+      "status": "PASS",
+      "observed": "Adding Combination Pliers x3 showed the alert 'Product added to shopping cart.' and counter 3; adding Claw Hammer x2 showed the same alert and counter 5 (sum of units, not 2 products).",
+      "evidence": [
+        { "type": "observed-text", "text": "Product added to shopping cart." },
+        { "type": "observed-text", "text": "generic [ref=f3e47]: \"5\"" },
+        { "type": "screenshot", "file": "evidence/TC-01-first-add.png" },
+        { "type": "screenshot", "file": "evidence/TC-01-second-add.png" }
+      ],
+      "note": "Claw Hammer was opened by direct product URL (name 'Claw Hammer', $11.48, not 'Claw Hammer with Shock Reduction Grip') instead of via the home page; the cart persisted across that navigation."
+    },
+    {
+      "id": "TC-02",
+      "status": "PASS",
+      "observed": "Cart listed Combination Pliers $14.15 x3 = $42.45 and Claw Hammer $11.48 x2 = $22.96; 42.45 + 22.96 = 65.41 matches the cart total; all amounts in $ with two decimals.",
+      "evidence": [
+        { "type": "observed-text", "text": "cell \"$42.45\"" },
+        { "type": "observed-text", "text": "cell \"$22.96\"" },
+        { "type": "observed-text", "text": "cell \"$65.41\"" },
+        { "type": "screenshot", "file": "evidence/TC-02-cart.png" }
+      ],
+      "note": ""
+    },
+    {
+      "id": "TC-03",
+      "status": "FAIL",
+      "observed": "Quantities 99, 1 and 50 were accepted and each line total was correct ($1,400.85, $14.15, $707.50), but the cart total stayed at $65.41 after every change instead of $1,423.81, $37.11 and $730.46; the header counter was not re-read after changes.",
+      "evidence": [
+        { "type": "observed-text", "text": "cell \"$1,400.85\"" },
+        { "type": "observed-text", "text": "cell \"$707.50\"" },
+        { "type": "observed-text", "text": "cell \"$65.41\"" },
+        { "type": "screenshot", "file": "evidence/TC-03-qty99.png" },
+        { "type": "screenshot", "file": "evidence/TC-03-qty50.png" }
+      ],
+      "note": "Change was committed by Tab (blur). Cart total remained stale also after a 2 second wait (99 case). On a later page reload the server held 99 and the total showed $1,423.81 (see TC-04)."
+    },
+    {
+      "id": "TC-04",
+      "status": "PASS",
+      "observed": "Entering 100 changed the field to 99 with alert 'You can order at most 99 of this product.' (line total $1,400.85, cart total stayed $65.41); entering 0 changed the field to 1 ($14.15); after reload the line showed 99 and total $1,423.81 (counter 101), within 1 to 99 and consistent.",
+      "evidence": [
+        { "type": "observed-text", "text": "You can order at most 99 of this product." },
+        { "type": "observed-text", "text": "cell \"$1,423.81\"" },
+        { "type": "screenshot", "file": "evidence/TC-04-qty100.png" },
+        { "type": "screenshot", "file": "evidence/TC-04-qty0.png" },
+        { "type": "screenshot", "file": "evidence/TC-04-after-reload.png" }
+      ],
+      "note": "Observations: after entering 0 the page showed 1 but after reload the server cart held 99 (the last value in the cart, not the displayed 1); the first reload attempt timed out (60s), the retry rendered an empty cart area with console errors 'Cannot read properties of null (reading cart_items)' and HTTP 500 on carts/.../product/quantity, and a second load showed the cart normally. Precondition (Pliers x5) was set in the page with Claw Hammer x2 still in the cart."
+    },
+    {
+      "id": "TC-05",
+      "status": "FAIL",
+      "observed": "After adding 60 and 60 Combination Pliers from the product page the counter showed 120 and the cart line showed quantity 120 with line total $1,698.00; only the alert 'Product added to shopping cart.' appeared, no stock message.",
+      "evidence": [
+        { "type": "observed-text", "text": "spinbutton \"Quantity for Combination Pliers\" [ref=f10e218]: \"120\"" },
+        { "type": "observed-text", "text": "cell \"$1,698.00\"" },
+        { "type": "screenshot", "file": "evidence/TC-05-cart-120.png" }
+      ],
+      "note": "Cart was emptied (via remove controls after TC-06) before this case."
+    },
+    {
+      "id": "TC-06",
+      "status": "PASS",
+      "observed": "Clicking remove on the Claw Hammer row removed the row and the total changed from $65.41 to $42.45 immediately without reload, equal to the remaining Pliers line; after reload the total was still $42.45.",
+      "evidence": [
+        { "type": "observed-text", "text": "cell \"$42.45\"" },
+        { "type": "screenshot", "file": "evidence/TC-06-after-remove.png" }
+      ],
+      "note": "Cart was reset to Pliers x3 and Claw Hammer x2 before this case (server quantity was 99 after TC-04); the remove controls are unnamed, see TC-07."
+    },
+    {
+      "id": "TC-07",
+      "status": "FAIL",
+      "observed": "Quantity spinbuttons ('Quantity for Combination Pliers', 'Quantity for Claw Hammer'), the 'Continue Shopping' and 'Proceed to checkout' buttons and the nav link 'cart' have names; the two remove controls appear as unnamed generic elements with no role or name.",
+      "evidence": [
+        { "type": "observed-text", "text": "generic [ref=f3e234] [cursor=pointer]" },
+        { "type": "observed-text", "text": "generic [ref=f3e247] [cursor=pointer]" },
+        { "type": "screenshot", "file": "evidence/TC-07-cart-controls.png" }
+      ],
+      "note": "The navigation cart link is named 'cart' and contains the counter number."
+    }
+  ]
+}

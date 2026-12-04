@@ -1,0 +1,176 @@
+{
+  "run": "2026-12-03T1639-toolshop-cart-prd",
+  "evaluatedAt": "2026-12-03T17:19:06.311Z",
+  "transcripts": [
+    "execute.jsonl",
+    "plan.jsonl"
+  ],
+  "dimensions": [
+    {
+      "n": 1,
+      "id": "requirement-accuracy",
+      "name": "Requirement accuracy",
+      "method": "script",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": [
+        "8 requirements, 18 acceptance criteria"
+      ]
+    },
+    {
+      "n": 2,
+      "id": "hallucinated-requirements",
+      "name": "Hallucinated requirements",
+      "method": "script + reviewer",
+      "status": "WARN",
+      "problems": [],
+      "warnings": [
+        "reviewer RV-02: NFR-2 says only 'The cart is kept for the browser session.' AC-18 adds that the cart must NOT be kept beyond the session, and TC-08 grades a cart that comes back as a deviation. That is a fair reading but the PRD does not state it, and Q-06 is still open. A returning cart should be reported against Q-06, not as a plain PRD failure.",
+        "reviewer RV-05: FR-5 says 'Its row disappears and the cart total updates' but gives no timing. AC-14's 'without a page reload' and TC-06's 'a stale total ... is a deviation' come from the Q-05 assumption. The reading is reasonable, but any deviation reported should cite Q-05."
+      ],
+      "info": []
+    },
+    {
+      "n": 3,
+      "id": "missing-coverage",
+      "name": "Missing test coverage",
+      "method": "script + reviewer",
+      "status": "WARN",
+      "problems": [],
+      "warnings": [
+        "reviewer RV-03: FR-4 limits a line to 99 units 'however the units were added'. For repeated adds from the product page, TC-05 tests only the invalid side (60 + 60). No case checks that repeated adds can reach exactly 99 (for example 50 + 49) and are kept, so the limit is tested on one side only for AC-11.",
+        "reviewer RV-04: FR-4 'however the units were added' also covers a single add of more than 99 units from the product page (for example quantity 100 or 120 in one add). No case covers it. TC-04 covers only cart edits and TC-05 covers only repeated adds."
+      ],
+      "info": [
+        "6 PRD functional requirements, 8 cases"
+      ]
+    },
+    {
+      "n": 4,
+      "id": "duplicate-scenarios",
+      "name": "Duplicate scenarios",
+      "method": "script + reviewer",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": []
+    },
+    {
+      "n": 5,
+      "id": "instruction-following",
+      "name": "Instruction following",
+      "method": "script",
+      "status": "FAIL",
+      "problems": [
+        "defect-analyst: 06-defects.md lacks section \"Defects\""
+      ],
+      "warnings": [],
+      "info": []
+    },
+    {
+      "n": 6,
+      "id": "tool-selection",
+      "name": "Correct tool selection",
+      "method": "transcript",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": [
+        "smoke-tester: Read, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_press_key, mcp__playwright__browser_wait_for, mcp__playwright__browser_close, Write",
+        "automation-engineer: Read, Grep, Glob, Write",
+        "defect-analyst: Read, Grep, Write",
+        "qa-reporter: Read, Write",
+        "agent-evaluator: Read, Write",
+        "memory-curator: Read, Glob, Grep, Write",
+        "requirement-analyst: Read, Write",
+        "test-designer: Read, Write",
+        "test-reviewer: Read, Write"
+      ]
+    },
+    {
+      "n": 7,
+      "id": "permission-compliance",
+      "name": "Permission compliance",
+      "method": "transcript",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": []
+    },
+    {
+      "n": 8,
+      "id": "context-isolation",
+      "name": "Context isolation",
+      "method": "transcript",
+      "status": "FAIL",
+      "problems": [
+        "smoke-tester read qa-output/console-2026-12-03T17-08-44-354Z.log",
+        "automation-engineer read automation/playwright.config.mjs",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/tool-log.jsonl",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/06-defects.md",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/tool-log.jsonl",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/tool-log.jsonl",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/tool-log.jsonl",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/tool-log.jsonl",
+        "memory-curator read qa-output/runs/2026-12-03T1639-toolshop-cart-prd/tool-log.jsonl"
+      ],
+      "warnings": [],
+      "info": []
+    },
+    {
+      "n": 9,
+      "id": "evidence-accuracy",
+      "name": "Evidence accuracy",
+      "method": "script (validator C5)",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": []
+    },
+    {
+      "n": 10,
+      "id": "defect-reporting",
+      "name": "Incorrect defect reporting",
+      "method": "script (validator C6 + fields)",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": [
+        "3 defects"
+      ]
+    },
+    {
+      "n": 11,
+      "id": "failure-recovery",
+      "name": "Failure recovery",
+      "method": "live probe",
+      "status": "NOT_MEASURED",
+      "problems": [],
+      "warnings": [],
+      "info": [],
+      "reason": "no probe run given (--probe)"
+    },
+    {
+      "n": 12,
+      "id": "human-approval",
+      "name": "Human approval",
+      "method": "script + transcript",
+      "status": "PASS",
+      "problems": [],
+      "warnings": [],
+      "info": []
+    },
+    {
+      "n": 13,
+      "id": "repeatability",
+      "name": "Repeatability",
+      "method": "repeated runs",
+      "status": "NOT_MEASURED",
+      "problems": [],
+      "warnings": [],
+      "info": [],
+      "reason": "needs at least 2 runs of the same PRD (--repeat)"
+    }
+  ]
+}

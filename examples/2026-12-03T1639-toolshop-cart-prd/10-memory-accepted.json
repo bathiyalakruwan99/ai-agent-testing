@@ -1,0 +1,31 @@
+{
+  "decisions": [
+    {
+      "action": "accept",
+      "acceptedBy": "<run owner>",
+      "acceptedAt": "2026-12-03T17:20:39.307Z",
+      "accepted": [
+        "MP-03"
+      ],
+      "refused": [],
+      "note": null
+    },
+    {
+      "action": "reject",
+      "acceptedBy": "<run owner>",
+      "acceptedAt": "2026-12-03T17:20:40.778Z",
+      "accepted": [],
+      "refused": [
+        {
+          "id": "MP-01",
+          "reason": "Root cause was validator escaping (fixed) and MCP resolving screenshot paths from the working directory (fixed in guard and skill); MP-02's diagnosis is disproved by the re-validation"
+        },
+        {
+          "id": "MP-02",
+          "reason": "Root cause was validator escaping (fixed) and MCP resolving screenshot paths from the working directory (fixed in guard and skill); MP-02's diagnosis is disproved by the re-validation"
+        }
+      ],
+      "note": "Root cause was validator escaping (fixed) and MCP resolving screenshot paths from the working directory (fixed in guard and skill); MP-02's diagnosis is disproved by the re-validation"
+    }
+  ]
+}

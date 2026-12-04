@@ -250,10 +250,16 @@ export function readToolLog(file) {
   return text === null ? null : text.split('\n').filter(Boolean).map((line) => JSON.parse(line));
 }
 
-// Compare text the way a person reads it: case-sensitive, but any run of whitespace (and the
-// escaped "\n" inside the JSON log) counts as one space.
+// Compare text the way a person reads it: case-sensitive, but any run of whitespace counts as one space.
+// The tool log stores replies JSON-encoded, so its escapes (\n, \t, \", \\) are undone first; otherwise a quote
+// that contains a double quote could never match (found in run 2026-12-03T1639).
 export function normalise(text) {
-  return String(text).replace(/\\n|\\t/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(text)
+    .replace(/\\n|\\t|\\r/g, ' ')
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, '\\')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 export function hostOf(url) {

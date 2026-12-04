@@ -57,6 +57,13 @@ export function decide(call, projectDir) {
     if (approval?.decision !== 'approved') {
       return block(`Browser execution is blocked: ${relative(projectDir, runDir)}/${config.approvalFile} is missing or not approved. Stop and ask the user to review 02-test-cases.md and run npm run approve.`);
     }
+    if (tool === 'mcp__playwright__browser_take_screenshot' && input.filename) {
+      const target = resolve(projectDir, String(input.filename));
+      const evidenceDir = resolve(runDir, 'evidence');
+      if (!target.startsWith(`${evidenceDir}${sep}`)) {
+        return block(`Screenshots go in the run's evidence folder: pass filename "${relative(projectDir, evidenceDir).split(sep).join('/')}/<case id>-<step>.png".`);
+      }
+    }
     if (tool === 'mcp__playwright__browser_navigate') {
       const host = safeHost(input.url);
       if (!config.allowedHosts.some((allowed) => host === allowed || host?.endsWith(`.${allowed}`))) {

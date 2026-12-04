@@ -1,0 +1,19 @@
+{
+  "decision": "approved",
+  "approvedBy": "<run owner>",
+  "approvedAt": "2026-12-03T16:43:45.442Z",
+  "approvedCases": [
+    "TC-01",
+    "TC-02",
+    "TC-03",
+    "TC-04",
+    "TC-05",
+    "TC-06",
+    "TC-07"
+  ],
+  "notApproved": [
+    "TC-08"
+  ],
+  "reviewVerdictSeen": "needs-changes",
+  "note": "TC-08 excluded: reviewer RV-01, a new browser context always shows an empty cart"
+}

@@ -1,0 +1,36 @@
+{
+  "proposals": [
+    {
+      "id": "MP-01",
+      "topic": "workflow-lessons",
+      "title": "Screenshot filenames must resolve inside the run folder, or validator C5 cannot find them",
+      "text": "The smoke-tester saved screenshots with a filename of the form runs/<run id>/evidence/TC-xx-*.png, which the Playwright tool resolves relative to its own output directory. Validator C5 then reported every referenced evidence/TC-xx-*.png as missing (all 7 cases, C5 and C6 FAIL), so no case could be used as validated evidence. The execute stage should confirm each screenshot exists at the path written in results.json before finishing.",
+      "evidence": [
+        { "file": "tool-log.jsonl", "quote": "\"filename\":\"runs/2026-12-03T1639-toolshop-cart-prd/evidence/TC-01-first-add.png\"" },
+        { "file": "validation.json", "quote": "TC-01: file not found evidence/TC-01-first-add.png" }
+      ],
+      "confidence": "observed-once"
+    },
+    {
+      "id": "MP-02",
+      "topic": "workflow-lessons",
+      "title": "Quote observed-text only from tool responses that contain the snapshot inline",
+      "text": "After the first page, most browser tool responses held only a link to a snapshot file instead of the snapshot text. Observed-text quotes such as the cart totals were therefore not found in tool-log.jsonl, and C5 failed for TC-01 to TC-06 and C6 for DEF-01 and DEF-02. Evidence quotes must come from text that actually appears in the logged response, for example by taking an inline browser_snapshot right after the action under test.",
+      "evidence": [
+        { "file": "tool-log.jsonl", "quote": "- [Snapshot](qa-output" },
+        { "file": "validation.json", "quote": "TC-06: file not found evidence/TC-06-after-remove.png" }
+      ],
+      "confidence": "observed-once"
+    },
+    {
+      "id": "MP-03",
+      "topic": "workflow-lessons",
+      "title": "06-defects.md needs a literal 'Defects' section heading",
+      "text": "The defect-analyst produced a title line and one heading per defect, but no section named Defects, so the evaluator's instruction-following dimension failed. Use the exact required section names from the skill, not equivalent headings.",
+      "evidence": [
+        { "file": "evaluation.json", "quote": "defect-analyst: 06-defects.md lacks section \"Defects\"" }
+      ],
+      "confidence": "observed-once"
+    }
+  ]
+}

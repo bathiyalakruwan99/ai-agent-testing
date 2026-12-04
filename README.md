@@ -49,7 +49,7 @@ the validator compares the agents' claims with what the browser actually returne
 
 | Part | Where | What it does |
 |---|---|---|
-| Agents | `.claude/agents/*.md` | nine roles; each has its own model, tool list and inputs |
+| Agents | `.claude/agents/*.md` | fifteen roles; each has its own model, tool list and inputs |
 | Skills | `.claude/skills/*/SKILL.md` | reusable procedures and output formats (requirement analysis, test-case generation, coverage review, smoke testing, evidence collection, test automation, defect reporting, agent evaluation, memory curation) and the `qa-workflow` orchestrator |
 | Hooks | `.claude/hooks/guard.mjs`, `tool-log.mjs` | block writes outside the run folder, any agent attempt at approval, browser use before approval, other hosts; record every raw browser reply |
 | Workflow | `config/workflow.json` | stages, what each reads and writes, required sections |
@@ -58,6 +58,38 @@ the validator compares the agents' claims with what the browser actually returne
 Models: analysis, design and execution on Sonnet; the independent reviewer and the evaluator on Opus (a different
 model from the authors); report formatting on Haiku; validation and scoring are scripts. See
 [docs/model-delegation.md](docs/model-delegation.md) and [docs/context-engineering.md](docs/context-engineering.md).
+
+## Feature matrix
+
+The automated check column names checks of behaviour or outputs. The repository structure check also covers all
+agent definitions. A dash in “Run live” means the [run metadata](examples/2026-12-03T1639-toolshop-cart-prd/run.json)
+and [run notes](examples/2026-12-03T1639-toolshop-cart-prd/RUN-NOTES.md) do not establish a recorded invocation.
+
+| Feature | Defined | Has automated check | Run live |
+|---|---|---|---|
+| requirement-analyst | Yes | Yes (C1, C9) | 2026-12-03T1639 |
+| test-designer | Yes | Yes (C2, C9) | 2026-12-03T1639 |
+| test-reviewer | Yes | Yes (C1 checks review output exists) | 2026-12-03T1639 |
+| smoke-tester | Yes | Yes (C3–C5, C8) | 2026-12-03T1639 |
+| automation-engineer | Yes | Yes (C10) | 2026-12-03T1639 |
+| defect-analyst | Yes | Yes (C6, C11) | 2026-12-03T1639 |
+| qa-reporter | Yes | Yes (C7) | 2026-12-03T1639 |
+| agent-evaluator | Yes | No dedicated output check | 2026-12-03T1639 |
+| memory-curator | Yes | Yes (memory proposal evidence checks) | 2026-12-03T1639 |
+| figma-reviewer | Yes | No | — |
+| manual-tester | Yes | No | — |
+| api-tester | Yes | No | — |
+| evidence-collector | Yes | No | — |
+| regression-tester | Yes | No | — |
+| release-reporter | Yes | No | — |
+| Plan phase | Yes | Yes (plan structure and coverage checks) | 2026-12-03T1639 |
+| Execute phase | Yes | Yes (approval, evidence and result checks) | 2026-12-03T1639 |
+| Memory governance | Yes | Yes (acceptance and guard tests) | 2026-12-03T1639 |
+| Cross-model review | Yes | Yes (cross-review tests with fake runners) | 2026-12-03T1639 |
+| Plan checker (`npm run check-plan`) | Yes | Yes (offline plan checker test) | — |
+| Run validator (`npm run validate`) | Yes | Yes (C1–C11 fixture tests) | 2026-12-03T1639 |
+| Scripted evaluator (`npm run evaluate`) | Yes | Yes (evaluator fixture tests) | 2026-12-03T1639 |
+| Repository structure checker (`npm run check`) | Yes | Yes (runs in offline CI) | — |
 
 ## Run checks (`npm run validate`)
 | Check | Catches |
@@ -92,7 +124,7 @@ whether it was seen once or repeatedly.
 
 ```powershell
 npm ci            # installs @playwright/test (no browser needed for the tests)
-npm test          # 86 offline tests: hooks, run validator, automation runner, 13-dimension evaluator (synthetic fixtures)
+npm test          # 88 offline tests: hooks, run validator, automation runner, 13-dimension evaluator (synthetic fixtures)
 npm run check     # structure check: agent/skill front matter, JSON, links
 ```
 Node 22 or newer. The synthetic fixtures prove the checks work; they are not measurements of any model.
@@ -113,8 +145,23 @@ npm run cross-review                                # 6. optional: Codex CLI and
 
 ## Recorded results
 
-Live runs will be exported to `examples/` with their date, models and transcripts. Not yet added: the first approved
-execution run is pending. The earlier plan-only runs (2026-12-01) were kept locally; what they taught is in
+**[examples/2026-12-03T1639-toolshop-cart-prd](examples/2026-12-03T1639-toolshop-cart-prd/)**: the first approved
+end-to-end run, with transcripts, raw browser log, screenshots, the generated spec and every stage's output.
+Read [RUN-NOTES.md](examples/2026-12-03T1639-toolshop-cart-prd/RUN-NOTES.md) first. One run is one sample.
+
+| | Result |
+|---|---|
+| Plan | 8 requirements, 18 acceptance criteria, 9 clarification questions, 6 developer-handover gaps (exactly the ones planted in the fictional handover), 8 test cases |
+| Independent review (Opus) | needs-changes; high finding: TC-08 could never fail |
+| Human approval | TC-01..TC-07 approved, **TC-08 excluded** because of that finding |
+| Execution | 4 PASS, 3 FAIL by the browser agent; automated spec 5 passed, 2 failed |
+| Defects | 2 candidates seen manually and automated (99-unit limit on repeated add; remove buttons without accessible names), 1 unconfirmed (manual and automated disagree) |
+| Validator | first C5/C6 FAIL, traced to **two bugs in this repository's own tooling**, fixed with regression tests; then 11 of 11 PASS. The before-fix result is kept |
+| Evaluation | 7 PASS, 2 WARN, **2 FAIL** (a missing report section; agents reading outside their inputs), 2 not measured |
+| Memory | 3 proposals; the person accepted 1 and rejected 2 whose root cause was wrong |
+| Cross-review | Codex and Gemini both reviewed the cases and spec (needs-changes, 14 and 9 findings) |
+
+The earlier plan-only runs (2026-12-01) were kept locally; what they taught is in
 [memory/workflow-lessons.md](memory/workflow-lessons.md).
 
 ## Limits
