@@ -151,7 +151,7 @@ Read [RUN-NOTES.md](examples/2026-12-03T1639-toolshop-cart-prd/RUN-NOTES.md) fir
 
 | | Result |
 |---|---|
-| Plan | 8 requirements, 18 acceptance criteria, 9 clarification questions, 6 developer-handover gaps (exactly the ones planted in the fictional handover), 8 test cases |
+| Plan | 8 requirements, 18 acceptance criteria, 9 clarification questions, 6 developer-handover gaps (4 differ, 1 missing, 1 extra; the fictional handover was written with 5 planted gaps), 8 test cases |
 | Independent review (Opus) | needs-changes; high finding: TC-08 could never fail |
 | Human approval | TC-01..TC-07 approved, **TC-08 excluded** because of that finding |
 | Execution | 4 PASS, 3 FAIL by the browser agent; automated spec 5 passed, 2 failed |
